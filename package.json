@@ -46,7 +46,7 @@
     "@playwright/test": "^1.65.1",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "^9.1.7",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
