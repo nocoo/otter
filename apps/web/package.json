@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@otter/core": "workspace:*",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
