@@ -42,8 +42,8 @@
     ]
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@playwright/test": "^1.65.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "^1.65.2",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "^9.1.7",
     "lint-staged": "17.6.3",
@@ -54,17 +54,17 @@
     "@vitest/mocker": "4.1.12",
     "esbuild": ">=0.28.1",
     "hono": "4.13.23",
-    "vite": ">=8.4.0",
+    "vite": ">=8.4.1",
     "path-to-regexp": ">=8.4.0",
     "picomatch": ">=4.0.4",
     "postcss": ">=8.5.25",
     "sharp": "^0.35.5",
     "undici": "7.30.1",
-    "wrangler": "4.151.3",
+    "wrangler": "4.171.0",
     "nanoid": "^3.3.18",
     "ws": "^8.23.0",
     "source-map-js": "^1.2.2",
-    "tailwind-merge": "3.7.2",
+    "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },
   "dependencies": {
