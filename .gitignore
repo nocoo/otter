@@ -18,8 +18,8 @@ default.profraw
 .*.bun-build
 __pycache__/
 
-# Wrangler local state (D1/R2 emulator persistence)
-.wrangler/
+# Cloudflare CLI local state, types, and Build Output v1
+.cloudflare/
 .dev.vars
 
 # Environment

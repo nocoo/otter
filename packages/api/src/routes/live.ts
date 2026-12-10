@@ -16,7 +16,7 @@ function checkD1(c: Context<AppEnv>): Promise<unknown> {
 app.get("/", async (c) => {
   const start = Date.now();
 
-  // biome-ignore lint/style/useNamingConvention: env var name from wrangler.toml
+  // biome-ignore lint/style/useNamingConvention: env var name from cloudflare.config.ts
   const wEnv = (c.env ?? {}) as { ENVIRONMENT?: string };
   const system = {
     version: APP_VERSION,

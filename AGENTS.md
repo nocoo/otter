@@ -5,7 +5,8 @@ Docs: [README](README.md) · [Architecture](docs/01-architecture.md) · [Backup 
 
 ## Commands & Pitfalls
 
-- Build order before `test:l2` / E2E: `bun run --cwd packages/core build && bun run --cwd apps/cli build && bun run --cwd packages/api build && bun run build`.
+- Build order before `test:l2` / E2E: `bun run --cwd packages/core build && bun run --cwd apps/cli build && bun run --cwd packages/api build && bun run build` (emits SPA `apps/web/dist` and Worker Build Output v1 `apps/api/.cloudflare/output`).
+- Cloudflare CLI (`cf@1.0.0`, `apps/api/cloudflare.config.ts`): `bun run --cwd apps/api cf:typegen` (`cf workers types`), `bun run --cwd apps/api dev` (`cf dev`), `bun run --cwd apps/api build` (`cf build`), `bun run --cwd apps/api deploy:check` (`cf deploy --prebuilt --dry-run`); D1 migrations use database UUID (`cf d1 migrations apply 4004e775-8d54-4528-b3f2-3dd198ceeb51 --dir apps/api/migrations`).
 - Stale incremental cache: if `.tsbuildinfo` outlives missing build outputs, run `bunx tsc -b packages/core apps/cli --force`.
 - Local dev gateway: `bun run dev` (`otter.dev.hexly.ai` -> `:7019`, Demo/E2E/Prod), `bun run dev -- --mode e2e`, `bun run dev:built`; stop before `demo:reset`.
 - Acceptance & native: `bun scripts/verify-environments.ts`, `bun scripts/verify-basalt.ts`, `bun run macos:test`, `bun run macos:package`.
@@ -34,7 +35,7 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 | Lane | Endpoint / State | Boundary |
 | --- | --- | --- |
-| Dev / Demo | `https://otter.dev.hexly.ai` -> `:7019`; `apps/api/.wrangler/environments/demo` | Persistent local Demo; stop server before `demo:reset`; interactive Prod uses `apps/web/.env` |
+| Dev / Demo | `https://otter.dev.hexly.ai` -> `:7019`; `apps/api/.cloudflare/environments/demo` | Persistent local Demo; stop server before `demo:reset`; interactive Prod uses `apps/web/.env` |
 | Tests (L3 / L4) | `127.0.0.1:27019` (`run-e2e-spa.ts`) / dynamic loopback (`run-api-e2e.ts`); fresh dir + D1 marker | Run browser suites serially with SPA builds (`apps/web/dist`); guarded cleanup; never copy daily creds |
 | Prod | `https://otter.hexly.ai` (SPA + Access), `https://otter.worker.hexly.ai` (API/CLI); D1/R2 | Read-only (`bun run verify:web https://otter.worker.hexly.ai`) unless authorized; `workers_dev = false` |
 

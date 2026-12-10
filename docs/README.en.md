@@ -103,7 +103,7 @@ packages/api/      Hono app factory, authentication and data access library
 
 Emit core declarations with `bunx tsc -p packages/core` before `bun run typecheck`; `bun run lint` checks code style. Release deploys the production Worker after successful CI on main. It neither applies D1 migrations nor publishes the npm CLI. For 3.0, apply `0005_snapshot_v2.sql` first, deploy the API/Web with v1/v2 support, then distribute CLI/Mac clients; see [deployment](10-development.md#部署).
 
-`bun run deploy:check` builds the Web SPA and runs a Wrangler deployment dry run. `apps/api/wrangler.toml` serves the output from `../web/dist`, so the Web UI and API continue to ship as one Worker. The release check verifies the API version, JavaScript, CSS and SPA deep links.
+`bun run deploy:check` builds the Web SPA and Worker (Build Output v1 in `apps/api/.cloudflare/output`) and runs `cf deploy --prebuilt --dry-run`. `apps/api/vite.config.mts` (`publicDir: "../web/dist"`) and `apps/api/cloudflare.config.ts` bundle the SPA assets so the Web UI and API continue to ship as one Worker. The release check verifies the API version, JavaScript, CSS and SPA deep links.
 
 The native Agent Workspace scans harness configuration and Workflow relationships, edits complete Skill packages with reviewable changes and recovery, and runs backup tasks through its bundled CLI. With full Xcode, XcodeGen and Bun installed, run `bun run macos:build` and open `build/macos/Build/Products/Release/Otter.app`. The built app runs without Node or Bun. Its independent `macOS` workflow tests real native input and the packaged CLI, then verifies an unsigned universal app archive. See [macOS development](../apps/macos/README.md) and the [implementation record](features/03-macos-agent-workspace-implementation.md) for verified scope and remaining release checks.
 
@@ -125,9 +125,9 @@ Run from the repository root:
 | Native core and actual app integration | `bun run macos:test` |
 | Universal macOS package and relocation checks | `bun run macos:package` |
 
-HTTP and CLI integration require the core, cli, api and web builds above. The runner starts local Wrangler on port 17020, resets its separate `.wrangler/e2e` state and applies migrations.
+HTTP and CLI integration require the core, cli, api and web/worker builds above. The runner starts local `cf dev --mode test`, initializes an isolated `apps/api/.cloudflare/environments/e2e-*` directory and applies D1 migrations.
 
-Browser tests require Chromium; install it with `bunx playwright install chromium`. `test:e2e` builds the SPA and uses port 27019 with separate `.wrangler/state-e2e-spa` storage. `test:e2e:bdd` starts Vite, whose proxy configuration determines the backend. Both browser commands use the same port and may reuse an existing server outside CI. Free the port first and see [test setup](10-development.md#测试入口) for a local backend.
+Browser tests require Chromium; install it with `bunx playwright install chromium`. `test:e2e` and `test:e2e:bdd` run serially through `scripts/run-e2e-spa.ts` on port 27019 with isolated `apps/api/.cloudflare/environments/e2e-*` storage and server reuse disabled; see [test setup](10-development.md#测试入口) for details.
 
 ## Stack
 

@@ -121,6 +121,7 @@ jobs:
             packages/core/dist
             apps/cli/dist
             apps/web/dist
+            apps/api/.cloudflare/output
           retention-days: 1
       - name: Record SHA
         id: record-sha

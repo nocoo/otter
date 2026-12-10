@@ -103,7 +103,7 @@ packages/api/      Hono 应用工厂、鉴权与数据访问库
 
 先运行 `bunx tsc -p packages/core`，再用 `bun run typecheck` 检查类型；`bun run lint` 检查代码风格。生产 Worker 在 main 的 CI 成功后由 Release 部署；该流程不执行 D1 迁移，也不发布 npm CLI。3.0 上线前须先应用 `0005_snapshot_v2.sql`，再部署兼容 v1/v2 的 API/Web，最后分发 CLI/Mac，详见[升级与部署说明](docs/10-development.md#部署)。
 
-`bun run deploy:check` 构建 Web 并执行 Wrangler 部署预演。构建产物位于 `apps/web/dist`，由 `apps/api/wrangler.toml` 的 `../web/dist` 托管；页面和 API 仍随一个 Worker 发布。
+`bun run deploy:check` 构建 Web 与 Worker（Build Output v1：`apps/api/.cloudflare/output`）并执行 `cf deploy --prebuilt --dry-run` 部署预演。Web 构建产物位于 `apps/web/dist`，由 `apps/api/vite.config.mts`（`publicDir: "../web/dist"`）与 `apps/api/cloudflare.config.ts` 托管；页面和 API 仍随一个 Worker 发布。
 
 安装完整 Xcode、XcodeGen 和 Bun 后，运行 `bun run macos:build`，再打开 `build/macos/Build/Products/Release/Otter.app`。App 内置 CLI，使用时无需 Node / Bun；当前构建未做发行签名与公证。开发、自动化、打包及已知边界见 [macOS 开发说明](apps/macos/README.md)与[实现记录](docs/features/03-macos-agent-workspace-implementation.md)。
 
@@ -125,9 +125,9 @@ packages/api/      Hono 应用工厂、鉴权与数据访问库
 | macOS 核心与实际 App 集成 | `bun run macos:test` |
 | macOS Universal 包与搬移校验 | `bun run macos:package` |
 
-HTTP 与 CLI 集成需要先完成上面的 core、cli、api 和 Web 构建。runner 在端口 17020 启动本地 Wrangler，清空独立的 `.wrangler/e2e` 状态并应用迁移。
+HTTP 与 CLI 集成需要先完成上面的 core、cli、api 和 Web/Worker 构建。runner 启动本地 `cf dev --mode test`，在独立的 `apps/api/.cloudflare/environments/e2e-*` 目录中应用 D1 迁移并注入临时凭据。
 
-浏览器测试需要 Chromium，可先运行 `bunx playwright install chromium`。`test:e2e` 构建 SPA，使用端口 27019 与独立的 `.wrangler/state-e2e-spa`；`test:e2e:bdd` 启动 Vite，后端仍受 Vite 代理配置影响。两套浏览器命令共用端口，非 CI 模式可能复用已有服务，运行前需释放端口；本地后端配置见[测试说明](docs/10-development.md#测试入口)。
+浏览器测试需要 Chromium，可先运行 `bunx playwright install chromium`。`test:e2e` 与 `test:e2e:bdd` 通过 `scripts/run-e2e-spa.ts` 在端口 27019 上使用独立的 `apps/api/.cloudflare/environments/e2e-*` 状态串行运行，禁用服务复用；本地后端配置见[测试说明](docs/10-development.md#测试入口)。
 
 ## 技术栈
 

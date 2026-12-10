@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -12,27 +11,24 @@ import { generateRawToken, hashToken } from "../../packages/api/src/lib/api-toke
 import { demoSnapshots, FIXTURE_VERSION } from "./fixtures";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-export const STATE_ROOT = join(ROOT, "apps/api/.wrangler/environments");
-const require = createRequire(join(ROOT, "apps/api/package.json"));
-const WRANGLER = resolve(dirname(require.resolve("wrangler")), "../bin/wrangler.js");
-const parseToml = createRequire(join(ROOT, "apps/cli/package.json"))("smol-toml").parse as (
-  text: string,
-) => Record<string, unknown>;
+export const STATE_ROOT = join(ROOT, "apps/api/.cloudflare/environments");
+const API_DIR = join(ROOT, "apps/api");
+const CF_BIN = join(ROOT, "node_modules/.bin/cf");
 export type Mode = "demo" | "e2e" | "prod";
 export function isMode(value: unknown): value is Mode {
   return value === "demo" || value === "e2e" || value === "prod";
 }
 
-export function isolatedEnv(): NodeJS.ProcessEnv {
+export function isolatedEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
     TMPDIR: process.env.TMPDIR,
     CI: "true",
-    WRANGLER_SEND_METRICS: "false",
     CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
     CLOUDFLARE_INCLUDE_PROCESS_ENV: "false",
     OTTER_AUTOMATED_E2E: "true",
+    ...extra,
   };
 }
 
@@ -55,10 +51,14 @@ export async function availablePort(): Promise<number> {
   return address.port;
 }
 
-export async function runWrangler(args: string[], cwd: string): Promise<string> {
-  const child = spawn("node", [WRANGLER, ...args], {
+export async function runCf(
+  args: string[],
+  cwd: string,
+  extraEnv: Record<string, string> = {},
+): Promise<string> {
+  const child = spawn(CF_BIN, args, {
     cwd,
-    env: isolatedEnv(),
+    env: isolatedEnv(extraEnv),
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -76,7 +76,7 @@ export async function runWrangler(args: string[], cwd: string): Promise<string> 
   try {
     const [code] = await once(child, "exit");
     if (code !== 0)
-      throw new Error(`Local Wrangler failed (${code}): ${diagnostic} ${output.slice(-2000)}`);
+      throw new Error(`Local cf CLI failed (${code}): ${diagnostic} ${output.slice(-2000)}`);
     return output;
   } finally {
     clearTimeout(timer);
@@ -134,16 +134,51 @@ async function createOwned(mode: "demo" | "e2e"): Promise<OwnedState> {
 async function stopChild(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) return;
   const exited = once(child, "exit");
-  child.kill("SIGTERM");
+  if (child.pid) {
+    try {
+      process.kill(-child.pid, "SIGTERM");
+    } catch {
+      child.kill("SIGTERM");
+    }
+  } else {
+    child.kill("SIGTERM");
+  }
   const timer = setTimeout(() => {
-    if (child.pid && child.exitCode === null && child.signalCode === null)
-      process.kill(-child.pid, "SIGKILL");
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        /* Process already exited. */
+      }
+    }
   }, 5000);
   try {
     await exited;
   } finally {
     clearTimeout(timer);
   }
+}
+
+type RawD1Statement = {
+  results?: {
+    columns?: string[];
+    rows?: unknown[][];
+  };
+};
+
+function parseRawD1Output(output: string): Array<{ results: Array<Record<string, unknown>> }> {
+  const start = output.indexOf("[");
+  if (start === -1) return [];
+  const parsed = JSON.parse(output.slice(start)) as RawD1Statement[];
+  return parsed.map((entry) => {
+    const columns = entry.results?.columns ?? [];
+    const rows = entry.results?.rows ?? [];
+    return {
+      results: rows.map((row) =>
+        Object.fromEntries(columns.map((column, index) => [column, row[index]])),
+      ),
+    };
+  });
 }
 
 export async function startLocalRuntime(
@@ -157,41 +192,39 @@ export async function startLocalRuntime(
     throw new Error("Demo seed incomplete; explicitly reset owned Demo");
   const lock = join(state.path, "active.lock");
   await writeFile(lock, String(process.pid), { flag: "wx", mode: 0o600 });
-  const runDir = await mkdtemp(join(state.path, "runtime-")).catch(async (error: unknown) => {
-    await rm(lock);
-    throw error;
-  });
-  const config = join(runDir, "wrangler.json");
   const persist = join(state.path, "storage");
   const instanceId = randomUUID();
   const email = mode === "demo" ? "demo@otter.test" : `e2e-${instanceId}@otter.test`;
   const token = generateRawToken();
   const tokenId = randomUUID();
+  const cfEnv = {
+    OTTER_LOCAL_D1_ID: state.owner.id,
+    OTTER_LOCAL_WORKER_NAME: `otter-local-${instanceId}`,
+    OTTER_CF_PERSIST_PATH: persist,
+  };
   let child: ChildProcess | undefined;
   let markerCreated = state.owner.initialized;
   let stopping: Promise<void> | undefined;
-  let configText = "";
   const sql = async (query: string) => {
     await validateOwned(state);
-    if ((await readFile(config, "utf8")) !== configText)
-      throw new Error("Local runtime configuration changed");
-    const output = await runWrangler(
+    const output = await runCf(
       [
         "d1",
-        "execute",
-        "DB",
+        "raw",
+        state.owner.id,
         "--local",
-        "--config",
-        config,
+        "--mode",
+        "test",
         "--persist-to",
         persist,
-        "--command",
+        "--sql",
         query,
-        "--json",
+        "--quiet",
       ],
-      runDir,
+      API_DIR,
+      cfEnv,
     );
-    return JSON.parse(output) as Array<{ results: Array<Record<string, unknown>> }>;
+    return parseRawD1Output(output);
   };
   const verifyMarker = async () => {
     const result = await sql("SELECT key,value FROM _test_marker");
@@ -214,50 +247,30 @@ export async function startLocalRuntime(
       }
       await validateOwned(state);
       if (mode === "e2e" || resetDemo) await rm(state.path, { recursive: true });
-      else {
-        await rm(runDir, { recursive: true });
-        await rm(lock);
-      }
+      else await rm(lock);
     })().catch((error: unknown) => {
       stopping = undefined;
       throw error;
     }));
   try {
-    const production = parseToml(await readFile(join(ROOT, "apps/api/wrangler.toml"), "utf8"));
-    configText = JSON.stringify({
-      name: `otter-local-${instanceId}`,
-      main: join(ROOT, "apps/api/src/index.ts"),
-      compatibility_date: production.compatibility_date,
-      compatibility_flags: production.compatibility_flags,
-      workers_dev: false,
-      preview_urls: false,
-      vars: {
-        ...(production.vars as object),
-        ENVIRONMENT: "test",
-        D1_DATABASE_NAME: "otter-local-test",
-        R2_BUCKET_NAME: "otter-local-test",
-      },
-      d1_databases: [
-        {
-          binding: "DB",
-          database_name: "otter-local-test",
-          database_id: state.owner.id,
-          remote: false,
-          migrations_dir: join(ROOT, "apps/api/migrations"),
-        },
-      ],
-      r2_buckets: [
-        { binding: "SNAPSHOTS", bucket_name: "otter-local-test", remote: false },
-        { binding: "ICONS", bucket_name: "otter-icons-test", remote: false },
-      ],
-      assets: { ...(production.assets as object), directory: join(ROOT, "apps/web/dist") },
-    });
-    await writeFile(config, configText, { mode: 0o600 });
-    await writeFile(join(runDir, ".dev.vars"), "", { mode: 0o600 });
     if (state.owner.initialized) await verifyMarker();
-    await runWrangler(
-      ["d1", "migrations", "apply", "DB", "--local", "--config", config, "--persist-to", persist],
-      runDir,
+    await runCf(
+      [
+        "d1",
+        "migrations",
+        "apply",
+        state.owner.id,
+        "--local",
+        "--mode",
+        "test",
+        "--persist-to",
+        persist,
+        "--dir",
+        join(API_DIR, "migrations"),
+        "--quiet",
+      ],
+      API_DIR,
+      cfEnv,
     );
     if (!state.owner.initialized) {
       await sql(
@@ -274,26 +287,19 @@ export async function startLocalRuntime(
     );
     const port = options.port ?? (await availablePort());
     child = spawn(
-      "node",
+      CF_BIN,
       [
-        WRANGLER,
         "dev",
-        "--local",
-        "--config",
-        config,
-        "--persist-to",
-        persist,
-        "--ip",
+        "--mode",
+        "test",
+        "--",
+        "--host",
         "127.0.0.1",
         "--port",
         String(port),
-        "--inspector-port",
-        "0",
-        "--log-level",
-        "error",
-        "--show-interactive-dev-session=false",
+        "--strictPort",
       ],
-      { cwd: runDir, env: isolatedEnv(), detached: true, stdio: ["ignore", "pipe", "pipe"] },
+      { cwd: API_DIR, env: isolatedEnv(cfEnv), detached: true, stdio: ["ignore", "pipe", "pipe"] },
     );
     let log = "";
     for (const stream of [child.stdout, child.stderr])

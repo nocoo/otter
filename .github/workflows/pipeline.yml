@@ -31,13 +31,14 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy == true)
     uses: nocoo/base-ci/.github/workflows/deploy-worker.yml@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
     with:
-      auto-rollback: true
+      deploy-cli: cf
+      cf-version: "1.0.0"
       runtime-version: "1.4.2"
       node-version: "26.12.1"
       install-policy: "blocked"
       artifact-name: b1-build
       artifact-path: .
-      wrangler-working-directory: "apps/api"
+      deploy-script: "bun --cwd apps/api deploy"
       environment: production
       concurrency-group: deploy-otter-production
       timeout-minutes: 15

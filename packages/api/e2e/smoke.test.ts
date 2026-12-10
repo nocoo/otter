@@ -1,5 +1,5 @@
 /**
- * L2 smoke tests — boot wrangler dev (CF remote, env=test) via globalSetup
+ * L2 smoke tests — boot local cf dev server (mode=test) via globalSetup
  * and hit the running server over real HTTP. No mocks, no in-memory shims.
  *
  * The server is started once for the entire L2 run; this file only verifies
