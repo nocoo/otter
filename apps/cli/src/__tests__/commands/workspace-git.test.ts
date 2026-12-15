@@ -121,6 +121,7 @@ describe("source repository observations", { timeout: 30_000 }, () => {
     await commit(repo, "main");
     await expect(git(repo, ["merge", "side"])).rejects.toThrow();
     expect((await observeGit(repo, config, "source")).conflicts).toBe(1);
+    // biome-ignore lint/security/noSecrets: synthetic URL credential fixture for sanitization test
     expect(sanitizeRemote("https://user:pass@example.com/repo.git?token=private#fragment")).toBe(
       "https://example.com/repo.git",
     );

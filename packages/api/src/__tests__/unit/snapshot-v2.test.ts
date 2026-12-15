@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+// biome-ignore lint/correctness/noUnresolvedImports: node:sqlite is a Node 22.5+ built-in not yet listed in Biome 2.6.10
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import type { Snapshot } from "@otter/core";
 import { Hono } from "hono";

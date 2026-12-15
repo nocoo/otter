@@ -2,7 +2,6 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
 import { readFile, realpath } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { createRequire } from "node:module";
 import { extname, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -84,9 +83,9 @@ export async function startLocalServer(options: Options = {}) {
   let closed: Promise<void> | undefined;
   let port = options.port ?? 7019;
   const owned = new Set<LocalRuntime>();
-  const require = createRequire(resolve(ROOT, "apps/web/package.json"));
-  const { createServer: createVite, loadEnv } =
-    require("vite") as typeof import("../../apps/web/node_modules/vite/dist/node/index");
+  const { createServer: createVite, loadEnv } = await import(
+    "../../apps/web/node_modules/vite/dist/node/index.js"
+  );
   const prodToken = options.automated
     ? ""
     : (loadEnv("development", resolve(ROOT, "apps/web"), "OTTER_").OTTER_DEV_API_TOKEN ?? "");

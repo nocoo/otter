@@ -114,6 +114,7 @@ describe("public avatar lookup", () => {
   it.each([
     null,
     "http://images.example.test/avatar.jpg",
+    // biome-ignore lint/security/noSecrets: synthetic URL credential fixture for sanitization test
     "https://user:pass@images.example.test/avatar.jpg",
     "https://images.example.test/avatar.jpg",
     "not-url",

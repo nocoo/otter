@@ -54,7 +54,7 @@
       "correctness": {
         "preset": "recommended",
         "noNodejsModules": "off",
-        "noUnresolvedImports": "off",
+        "noUnresolvedImports": "error",
         "noUndeclaredDependencies": "off",
         "noUnusedImports": "error",
         "noUnusedVariables": "error",
@@ -72,7 +72,13 @@
       },
       "security": {
         "preset": "recommended",
-        "noGlobalEval": "error"
+        "noGlobalEval": "error",
+        "noSecrets": {
+          "level": "error",
+          "options": {
+            "entropyThreshold": 60
+          }
+        }
       },
       "suspicious": {
         "preset": "recommended",
@@ -131,13 +137,11 @@
       }
     },
     {
-      "includes": ["apps/web/src/components/ui/**"],
+      "includes": ["apps/api/src/__tests__/**", "apps/api/src/test-env.d.ts"],
       "linter": {
         "rules": {
-          "a11y": "off",
-          "style": {
-            "useNamingConvention": "off",
-            "useComponentExportOnlyModules": "off"
+          "correctness": {
+            "noUnresolvedImports": "off"
           }
         }
       }
@@ -159,9 +163,6 @@
           },
           "style": {
             "useNamingConvention": "off"
-          },
-          "security": {
-            "noSecrets": "off"
           }
         }
       }

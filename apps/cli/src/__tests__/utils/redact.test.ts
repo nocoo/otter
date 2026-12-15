@@ -1,3 +1,4 @@
+// biome-ignore-all lint/security/noSecrets: synthetic credential fixtures for secret redaction unit tests
 import { describe, expect, it } from "vitest";
 import {
   redactCapturedText,
