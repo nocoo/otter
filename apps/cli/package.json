@@ -1,6 +1,6 @@
 {
   "name": "@nocoo/otter",
-  "version": "3.1.6",
+  "version": "3.1.7",
   "description": "Backup and restore your Mac development environment configuration",
   "type": "module",
   "bin": {
