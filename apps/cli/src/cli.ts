@@ -95,7 +95,11 @@ const scanCommand = defineCommand({
     }
 
     ui.banner(CLI_VERSION);
-    (args.json ? console.error : console.log)("Scanning environment...\n");
+    if (args.json) {
+      console.error("Scanning environment...\n");
+    } else {
+      console.log("Scanning environment...\n");
+    }
 
     const collectors = selectCollectors(homedir(), args.collectors, args.slim, otterConfigDir);
     let scanSpinner: ReturnType<typeof yoctoSpinner> | null = null;

@@ -11,12 +11,21 @@ cd "$OTTER_REPO"
 OTTER_FINGERPRINT="$(tar -cf - apps/cli/src apps/cli/package.json packages/core/src packages/core/package.json bun.lock scripts/build-macos-cli.sh | shasum -a 256 | cut -d ' ' -f 1)-$(bun --version)"
 # Bun can leave temporary .bun-build files; keep them with other build artifacts.
 cd "$OTTER_CACHE"
+OTTER_HOST_ARCH="$(uname -m)"
+if [ "$OTTER_HOST_ARCH" = "x86_64" ]; then
+  OTTER_HOST_ARCH="x64"
+fi
 for OTTER_ARCH in arm64 x64; do
   OTTER_HELPER="$OTTER_CACHE/otter-$OTTER_ARCH"
   if [ ! -x "$OTTER_HELPER" ] || [ "$(cat "$OTTER_HELPER.sha256" 2>/dev/null || true)" != "$OTTER_FINGERPRINT" ] || ! codesign --verify --strict "$OTTER_HELPER" >/dev/null 2>&1; then
     OTTER_STAGED_HELPER="$OTTER_CACHE/otter-$OTTER_ARCH.$$.staged"
     trap 'rm -f "$OTTER_STAGED_HELPER"' EXIT
-    bun build "$OTTER_REPO/apps/cli/src/bin.ts" --compile --target="bun-darwin-$OTTER_ARCH" --outfile "$OTTER_STAGED_HELPER" >&2
+    if [ "$OTTER_ARCH" = "$OTTER_HOST_ARCH" ]; then
+      # Bun 1.5 --aot cannot cross-compile; enable it only for the host architecture.
+      bun build "$OTTER_REPO/apps/cli/src/bin.ts" --compile --aot --trim --target="bun-darwin-$OTTER_ARCH" --outfile "$OTTER_STAGED_HELPER" >&2
+    else
+      bun build "$OTTER_REPO/apps/cli/src/bin.ts" --compile --target="bun-darwin-$OTTER_ARCH" --outfile "$OTTER_STAGED_HELPER" >&2
+    fi
     codesign --force --sign - "$OTTER_STAGED_HELPER"
     codesign --verify --strict "$OTTER_STAGED_HELPER"
     mv -f "$OTTER_STAGED_HELPER" "$OTTER_HELPER"
