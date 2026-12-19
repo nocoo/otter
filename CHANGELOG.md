@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.1.8] - 2026-12-19
+
+### Changed
+
+- Migrate tooling, hooks, and CI workflows to Bun 1.5.0 native checks/tests and `nocoo/base-ci` `v2026.28`.
+- Enable host-architecture `--aot --trim` compilation for the bundled macOS CLI helper and expand the JSON-mode scan banner conditional in `apps/cli/src/cli.ts`.
+
 ## [3.1.7] - 2026-12-18
 
 ### Changed

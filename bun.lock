@@ -15,7 +15,7 @@
     },
     "apps/api": {
       "name": "@otter/worker",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "dependencies": {
         "@otter/api": "workspace:*",
         "hono": "4.13.23",
@@ -32,7 +32,7 @@
     },
     "apps/cli": {
       "name": "@nocoo/otter",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "bin": {
         "otter": "dist/bin.js",
       },
@@ -49,7 +49,7 @@
     },
     "apps/web": {
       "name": "@otter/web",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "dependencies": {
         "@nocoo/basalt": "^3.6.3",
         "@otter/api": "workspace:*",
@@ -76,7 +76,7 @@
     },
     "packages/api": {
       "name": "@otter/api",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "dependencies": {
         "hono": "4.13.23",
         "jose": "^6.3.1",
@@ -89,7 +89,7 @@
     },
     "packages/core": {
       "name": "@otter/core",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "devDependencies": {
         "@types/node": "26.6.12",
       },
