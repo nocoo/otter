@@ -1,15 +1,17 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+
 import type { Snapshot } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { AgentWorkspaceCollector } from "../../collectors/agent-workspace.js";
 import { executeScan } from "../../commands/scan.js";
 import { diffSnapshots } from "../../commands/snapshot.js";
-import { runWorkspaceCommand } from "../../commands/workspace.js";
 import { backupState } from "../../commands/workspace-state.js";
+import { runWorkspaceCommand } from "../../commands/workspace.js";
 import { snapshotFiles } from "../../snapshot/content.js";
 import { exportSnapshot } from "../../snapshot/export.js";
 import { SnapshotStore } from "../../storage/local.js";

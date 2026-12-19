@@ -31,8 +31,10 @@ import {
 import { Download, FolderGit2, Link2, Terminal } from "@nocoo/basalt/icons";
 import type { CaptureRoot, WorkspaceResource } from "@otter/core";
 import { useState } from "react";
+
 import { coverageLabel, fileBytes, materializedFiles, recoveryArchive } from "@/lib/recovery";
 import { formatSize } from "@/lib/utils";
+
 import { CollectorsTab } from "./collectors-tab";
 import type { SnapshotData } from "./types";
 

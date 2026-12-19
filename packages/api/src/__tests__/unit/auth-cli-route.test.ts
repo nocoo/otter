@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, it } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import type { DbDriver } from "../../lib/db/driver";
 import { createAuthCliRoute, isLocalhostUrl } from "../../routes/auth-cli";

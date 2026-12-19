@@ -4,6 +4,7 @@
 // The same validation limits used by the legacy /ingest/:token/icons apply.
 
 import { type Context, Hono } from "hono";
+
 import type { AppEnv } from "../lib/app-env";
 import { DEFAULT_ICON_PREFIX, iconKey, putIcon } from "../lib/icon-store";
 import type { R2BucketLike } from "../lib/r2";

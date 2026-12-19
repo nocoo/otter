@@ -1,4 +1,5 @@
 import { type Context, Hono } from "hono";
+
 import type { AppEnv } from "../lib/app-env";
 import { queryFirst as httpQueryFirst } from "../lib/cf/d1";
 import { APP_VERSION } from "../lib/version";
@@ -25,7 +26,7 @@ app.get("/", async (c) => {
     env: wEnv.ENVIRONMENT ?? process.env["NODE_ENV"] ?? "development",
   };
 
-  let d1Latency: number | null = null;
+  let d1Latency: number | null;
   let d1Error: string | null = null;
 
   try {

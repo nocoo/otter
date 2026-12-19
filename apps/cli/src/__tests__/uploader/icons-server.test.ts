@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { hashAppName, uploadIconsToServer } from "../../uploader/icons-server.js";
 
 // Create a tiny 1x1 PNG for testing

@@ -7,7 +7,5 @@
     "tsBuildInfoFile": "./node_modules/.cache/tsc-cli.tsbuildinfo"
   },
   "include": ["src"],
-  "references": [
-    { "path": "../../packages/core" }
-  ]
+  "references": [{ "path": "../../packages/core" }]
 }

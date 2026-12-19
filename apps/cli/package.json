@@ -9,9 +9,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "build": "rm -rf dist && find src -name '*.ts' ! -name '*.test.ts' ! -path '*/__tests__/*' -exec bun build --no-bundle --root=src --outdir=dist --target=node --sourcemap=linked --dts {} +",
+    "test": "bun test src",
+    "test:watch": "bun test --watch src"
   },
   "files": [
     "dist"

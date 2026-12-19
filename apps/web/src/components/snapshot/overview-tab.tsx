@@ -1,7 +1,9 @@
 import { LayerCard } from "@nocoo/basalt";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
 import { Archive, Cpu, HardDrive, Monitor, User } from "@nocoo/basalt/icons";
+
 import { formatSize } from "@/lib/utils";
+
 import { BarChart, DonutChart } from "./charts";
 import type { Collector, SnapshotMeta } from "./types";
 

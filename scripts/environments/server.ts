@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+
 import {
   assertTestCredentials,
   isMode,
@@ -83,9 +84,8 @@ export async function startLocalServer(options: Options = {}) {
   let closed: Promise<void> | undefined;
   let port = options.port ?? 7019;
   const owned = new Set<LocalRuntime>();
-  const { createServer: createVite, loadEnv } = await import(
-    "../../apps/web/node_modules/vite/dist/node/index.js"
-  );
+  const { createServer: createVite, loadEnv } =
+    await import("../../apps/web/node_modules/vite/dist/node/index.js");
   const prodToken = options.automated
     ? ""
     : (loadEnv("development", resolve(ROOT, "apps/web"), "OTTER_").OTTER_DEV_API_TOKEN ?? "");

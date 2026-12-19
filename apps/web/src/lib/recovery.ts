@@ -1,5 +1,6 @@
 import type { CollectedFile } from "@otter/core";
 import { strToU8, type Zippable, zipSync } from "fflate";
+
 import type { SnapshotData } from "@/components/snapshot/types";
 
 export interface RecoveryMeta {

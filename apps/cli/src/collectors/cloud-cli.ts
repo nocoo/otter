@@ -1,5 +1,7 @@
 import { join } from "node:path";
+
 import type { CollectedListItem, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 function parseAwsProfiles(content: string): CollectedListItem[] {

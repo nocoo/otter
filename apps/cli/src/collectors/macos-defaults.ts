@@ -1,6 +1,8 @@
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
+
 import type { CollectedFile, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 const execAsync = promisify(exec);

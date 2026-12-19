@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_SPA_PORT ?? 27019);

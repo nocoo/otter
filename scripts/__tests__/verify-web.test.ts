@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { version } from "../../package.json";
 import { verifyWeb } from "../verify-web";
 

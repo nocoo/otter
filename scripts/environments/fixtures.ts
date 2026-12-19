@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+
 import type { Snapshot } from "../../packages/core/src/index";
 
 export const FIXTURE_VERSION = 1;

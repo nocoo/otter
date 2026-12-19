@@ -1,8 +1,10 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { Snapshot } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { SnapshotStore } from "../../storage/local.js";
 
 /** Build a minimal valid Snapshot for testing */

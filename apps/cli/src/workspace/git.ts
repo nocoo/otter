@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+
 import type { GitObservation } from "@otter/core";
+
 import { writePrivate } from "./registry.js";
 
 const exec = promisify(execFile);

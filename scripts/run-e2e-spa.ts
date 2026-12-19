@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+
 import { assertTestCredentials, ROOT } from "./environments/runtime";
 import { startLocalServer } from "./environments/server";
 

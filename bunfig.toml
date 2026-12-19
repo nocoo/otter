@@ -1,0 +1,73 @@
+[fmt]
+useTabs = false
+tabWidth = 2
+printWidth = 100
+singleQuote = false
+semi = true
+trailingComma = "all"
+endOfLine = "lf"
+sortImports = true
+ignorePatterns = [
+  "**/*.md",
+  "**/*.toml",
+  "**/*.yml",
+  "**/*.yaml",
+  "**/*.css",
+  "**/*.html",
+  "bun.lock",
+  ".github/workflows/**",
+  "apps/macos/**",
+  "assets/**",
+  "build/**",
+  "coverage/**",
+  "docs/**",
+  "playwright-report/**",
+  "test-results/**",
+  ".superset/**",
+]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = [
+  "apps/macos/**",
+  "assets/**",
+  "build/**",
+  "coverage/**",
+  "docs/**",
+  "playwright-report/**",
+  "test-results/**",
+  ".cloudflare/**",
+]
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/*.test.ts",
+  "**/*.spec.ts",
+  "**/*.d.ts",
+  "**/*.tsx",
+  "**/__tests__/**",
+  "**/e2e/**",
+  "**/index.ts",
+  "**/bin.ts",
+  "**/cli.ts",
+  "**/types.ts",
+  "**/lib/app-env.ts",
+  "**/lib/db/driver.ts",
+  "**/lib/r2.ts",
+  "packages/api/src/app.ts",
+  "**/hooks/**",
+  "**/lib/utils.ts",
+  "**/lib/version.ts",
+  "apps/api/**",
+  "apps/web/src/api.ts",
+  "scripts/**",
+]

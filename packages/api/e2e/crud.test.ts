@@ -7,7 +7,7 @@
  * created so the test DB stays close to empty between runs.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 const baseUrl = (() => {
   const u = process.env.OTTER_L2_BASE_URL;

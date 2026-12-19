@@ -1,6 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
+
 import type { CollectedListItem, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 const LEADING_DOT = /^\./;

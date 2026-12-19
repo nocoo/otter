@@ -1,11 +1,13 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+
 import type { Snapshot } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { diffSnapshots } from "../../commands/snapshot.js";
 import {
   runWorkspaceCommand,

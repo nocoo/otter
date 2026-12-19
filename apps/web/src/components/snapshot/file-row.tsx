@@ -1,8 +1,10 @@
 import { Button, LayerCard } from "@nocoo/basalt";
 import { Check, Copy, Eye, FileText } from "@nocoo/basalt/icons";
 import { useCallback, useState } from "react";
+
 import { FileViewerDialog } from "@/components/file-viewer-dialog";
 import { formatSize } from "@/lib/utils";
+
 import type { FileData } from "./types";
 
 export function FileRow({ file }: { file: FileData }) {

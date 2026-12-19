@@ -1,4 +1,5 @@
 import type { SWRConfiguration } from "swr";
+
 import { useApi } from "@/api";
 
 export interface MeResponse {

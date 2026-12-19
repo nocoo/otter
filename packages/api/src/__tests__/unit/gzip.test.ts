@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
 import { gzipSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+
 import { readMaybeGzip } from "../../lib/gzip";
 
 describe("readMaybeGzip", () => {

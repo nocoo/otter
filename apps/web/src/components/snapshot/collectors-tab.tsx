@@ -1,6 +1,7 @@
 import { Badge, Input, LayerCard } from "@nocoo/basalt";
 import { filterCollectors, type SnapshotCollector } from "@otter/api/lib/snapshot-collectors";
 import { useState } from "react";
+
 import { CollectorCard } from "./collector-card";
 
 interface CollectorsTabProps {

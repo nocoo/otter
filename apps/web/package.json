@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "bun ../../scripts/dev.ts",
-    "build": "tsc -b && vite build",
+    "build": "bun check --no-script -p . && vite build",
     "preview": "vite preview",
-    "lint": "biome check --error-on-warnings",
-    "typecheck": "tsc -b"
+    "lint": "bun lint --no-script --max-warnings=0",
+    "typecheck": "bun check --no-script -p ."
   },
   "dependencies": {
     "@nocoo/basalt": "^3.6.3",
@@ -31,7 +31,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
     "vite": "8.4.2"
   }
 }

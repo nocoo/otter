@@ -4,6 +4,7 @@
 // or localhost dev bypass), pass through. Otherwise look for a Bearer token
 // and verify it against the hashed api_tokens.token_hash.
 import type { Context, Next } from "hono";
+
 import { touchApiTokenLastUsed, verifyApiToken } from "../lib/api-token-repo";
 import type { AppEnv } from "../lib/app-env";
 import type { DbDriver } from "../lib/db/driver";

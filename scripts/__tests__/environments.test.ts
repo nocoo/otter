@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
 import { readFile } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+
 import { assertTestCredentials, isMode, isolatedEnv, ROOT } from "../environments/runtime";
 
 describe("local-only E2E startup policy", () => {

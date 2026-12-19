@@ -4,6 +4,7 @@
 // apiKeyAuth (Bearer token). Pure D1 driver — no R2 needed.
 
 import { type Context, Hono } from "hono";
+
 import type { AppEnv } from "../lib/app-env";
 import type { DbDriver } from "../lib/db/driver";
 import {
@@ -12,8 +13,8 @@ import {
   getWebhookByIdForUser,
   getWebhookOwnership,
   listWebhooks,
-  type UpdateWebhookInput,
   updateWebhook,
+  type UpdateWebhookInput,
 } from "../lib/webhook-repo";
 
 function requireUser(c: Context<AppEnv>): { email: string } | Response {

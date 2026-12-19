@@ -1,5 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const verifyMock = vi.fn<(jwt: string, jwks: unknown, opts: unknown) => Promise<unknown>>();
 const createJwksMock = vi.fn<(url: URL) => string>(() => "fake-jwks");

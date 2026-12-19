@@ -7,7 +7,8 @@ Docs: [README](README.md) · [Architecture](docs/01-architecture.md) · [Backup 
 
 - Build order before `test:l2` / E2E: `bun run --cwd packages/core build && bun run --cwd apps/cli build && bun run --cwd packages/api build && bun run build` (emits SPA `apps/web/dist` and Worker Build Output v1 `apps/api/.cloudflare/output`).
 - Cloudflare CLI (`cf@1.0.0`, `apps/api/cloudflare.config.ts`): `bun run --cwd apps/api cf:typegen` (`cf workers types`), `bun run --cwd apps/api dev` (`cf dev`), `bun run --cwd apps/api build` (`cf build`), `bun run --cwd apps/api deploy:check` (`cf deploy --prebuilt --dry-run`); D1 migrations use database UUID (`cf d1 migrations apply 4004e775-8d54-4528-b3f2-3dd198ceeb51 --dir apps/api/migrations`).
-- Stale incremental cache: if `.tsbuildinfo` outlives missing build outputs, run `bunx tsc -b packages/core apps/cli --force`.
+- Stale incremental cache: none by default (`bun check --no-script -p <ws>` via `bun run typecheck`); `packages/core` and `apps/cli` emit JS/d.ts with `bun build --no-bundle --dts`.
+- Toolchain & hooks: Bun 1.5.0 native (`bunfig.toml` replaces `biome.json` and `vitest.config.ts`); `bun run check` runs `bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck`. Zero-dep `.githooks/pre-commit` (`core.hooksPath=.githooks`) runs staged fmt/lint, `gitleaks`, and index-snapshot `bun check`; `.githooks/pre-push` runs `osv-scanner`, full-history `gitleaks`, and `bun run test:l2` (`scripts/run-l2.ts` -> `bun test`).
 - Local dev gateway: `bun run dev` (`otter.dev.hexly.ai` -> `:7019`, Demo/E2E/Prod), `bun run dev -- --mode e2e`, `bun run dev:built`; stop before `demo:reset`.
 - Acceptance & native: `bun scripts/verify-environments.ts`, `bun scripts/verify-basalt.ts`, `bun run macos:test`, `bun run macos:package`.
 
@@ -27,8 +28,9 @@ Docs: [README](README.md) · [Architecture](docs/01-architecture.md) · [Backup 
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` required on `main`, Worker CD via [pipeline.yml](.github/workflows/pipeline.yml)).
 
-- All 12 slots `enforced` (`L2`: `apps/api test` in Miniflare; `L3`/`L4`/`P1` `deploy:check` reuse `B1` artifacts); `@nocoo/otter` npm publish is `manual`.
-- `L1` enforces >=80% on TS logic (`vitest.config.ts`), excluding `apps/api/**` (`L2`), `.tsx` UI/hooks (`L4`), and thin entrypoints/infra glue.
+- All 12 slots `enforced` (`L1`: `bun test --coverage` via `base-ci` `bun-test` aggregate LCOV gate >=90% lines/functions + 0 unimported files; `L2`: `apps/api test` stays on `@cloudflare/vitest-pool-workers` + `vitest@4.1.11` with `@vitest/mocker@4.1.12` security override; `L3`: `scripts/run-l2.ts` runs `bun test`; `L3`/`L4`/`P1` `deploy:check` reuse `B1` artifacts); `@nocoo/otter` npm publish is `manual`.
+- `L1` `bunfig.toml` coverage excludes `apps/api/**` (`L2`), `.tsx` UI/hooks (`L4`), `scripts/**`, `**/__tests__/**`, `**/e2e/**`, and thin entrypoints/infra glue (e.g. `packages/api/src/app.ts`, `apps/web/src/api.ts`). Bun LCOV lacks `BRF/BRH` branch records and ignores `/* v8 ignore */`.
+- `bun lint` gaps vs removed Biome: no `css/*` rules (CSS excluded from `[fmt]`), no `html/*` rules, no `performance/noDelete` (only `eslint/no-delete-var`), and no `security/noSecrets` (covered by `G1: gitleaks`). `apps/web/tsconfig.json` and `packages/api/tsconfig.json` exclude `**/*.test.ts` so `bun` globals do not leak into prod browser/worker typechecks.
 - Path-filtered `.github/workflows/macos.yml` runs `macos:test` and `macos:package`; Swift 95% coverage and strict static analysis remain `planned`.
 
 ## Resources & Isolation

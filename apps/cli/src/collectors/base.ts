@@ -1,6 +1,8 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
+
 import type { CollectedFile, Collector, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { redactSecrets } from "../utils/redact.js";
 
 // ---------------------------------------------------------------------------

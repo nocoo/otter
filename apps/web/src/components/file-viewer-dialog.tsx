@@ -11,6 +11,7 @@ import { Check, Copy, FileText, Hash, Type } from "@nocoo/basalt/icons";
 import { useTheme } from "@nocoo/basalt/providers/theme";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { type BundledLanguage, codeToTokens, type ThemedToken } from "shiki";
+
 import { formatSize } from "@/lib/utils";
 
 const WHITESPACE_SPLIT = /\s+/;

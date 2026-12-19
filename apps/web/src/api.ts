@@ -1,4 +1,5 @@
 import useSwr, { type SWRConfiguration } from "swr";
+
 import { apiPath, beginEnvironmentWrite } from "./lib/environment";
 
 export interface ApiError extends Error {

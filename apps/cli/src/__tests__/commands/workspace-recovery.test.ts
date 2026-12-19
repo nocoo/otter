@@ -1,9 +1,11 @@
+import { afterEach, beforeEach, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { chmod, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+
 import type { Collector, CollectorResult, Snapshot } from "@otter/core";
-import { afterEach, beforeEach, expect, it } from "vitest";
+
 import { validateSnapshotContents } from "../../../../../packages/api/src/lib/snapshot-payload";
 import { AgentWorkspaceCollector } from "../../collectors/agent-workspace.js";
 import { executeScan } from "../../commands/scan.js";

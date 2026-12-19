@@ -1,11 +1,13 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 // biome-ignore lint/correctness/noUnresolvedImports: node:sqlite is a Node 22.5+ built-in not yet listed in Biome 2.6.10
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+
 import type { Snapshot } from "@otter/core";
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import type { DbDriver } from "../../lib/db/driver";
 import type { R2BucketLike } from "../../lib/r2";
@@ -268,7 +270,7 @@ describe("snapshot helpers", () => {
 });
 
 describe("snapshot validation", () => {
-  it.each([
+  for (const value of [
     null,
     [],
     {},
@@ -288,9 +290,10 @@ describe("snapshot validation", () => {
       collectors: Array.from({ length: 101 }, () => ({ files: [], lists: [] })),
     },
     { ...fixture(), collectors: [{ files: "nope", lists: [] }] },
-  ])("rejects invalid top-level data: %j", (value) =>
-    expect(isValidSnapshotPayload(value)).toBe(false),
-  );
+  ]) {
+    it(`rejects invalid top-level data: ${JSON.stringify(value)}`, () =>
+      expect(isValidSnapshotPayload(value)).toBe(false));
+  }
 
   it.each([
     ["machine.username", { ...fixture(), machine: { ...fixture().machine, username: 1 } }],

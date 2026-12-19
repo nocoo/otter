@@ -1,4 +1,5 @@
 import type { Collector, CollectorResult, Snapshot } from "@otter/core";
+
 import { finalizeSnapshot } from "../collectors/agent-workspace.js";
 import { buildSnapshot } from "../snapshot/builder.js";
 

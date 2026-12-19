@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { afterEach, describe, expect, it, vi } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import profile from "../../routes/profile";
 

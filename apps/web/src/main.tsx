@@ -2,6 +2,7 @@ import { ThemeProvider, Toaster, TooltipProvider } from "@nocoo/basalt";
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+
 import { App } from "./App";
 import { initializeEnvironment } from "./lib/environment";
 import "./globals.css";

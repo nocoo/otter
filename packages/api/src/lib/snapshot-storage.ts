@@ -1,7 +1,8 @@
 import type { RemoteReceipt } from "@otter/core";
+
 import type { DbDriver } from "./db/driver";
 import type { R2BucketLike } from "./r2";
-import { extractSnapshotMetadata, type SnapshotPayload, sha256 } from "./snapshot-payload";
+import { extractSnapshotMetadata, sha256, type SnapshotPayload } from "./snapshot-payload";
 import { getSnapshotMeta, insertSnapshotStatement, snapshotR2Key } from "./snapshot-repo";
 import { ensureUser } from "./user-repo";
 

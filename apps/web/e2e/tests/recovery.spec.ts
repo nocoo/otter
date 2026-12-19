@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+
 import type { Snapshot } from "@otter/core";
 import { expect, test } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";

@@ -2,6 +2,7 @@
   "name": "otter-monorepo",
   "version": "3.1.7",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=26.15.1"
   },
@@ -10,10 +11,10 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:l2": "vitest run --config vitest.l2.config.ts",
+    "test": "bun test apps/cli/src apps/web/src packages/api/src scripts/__tests__",
+    "test:watch": "bun test --watch apps/cli/src apps/web/src packages/api/src scripts/__tests__",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage apps/cli/src apps/web/src packages/api/src scripts/__tests__",
+    "test:l2": "bun run scripts/run-l2.ts",
     "test:worker": "bun run --cwd apps/api test",
     "dev": "bun scripts/dev.ts",
     "dev:built": "bun scripts/dev.ts --built",
@@ -28,28 +29,20 @@
     "macos:test": "bash scripts/test-macos.sh",
     "macos:test:ui": "python3 scripts/test-macos-ui.py",
     "macos:package": "bun run macos:build && python3 scripts/verify-macos-package.py",
-    "lint": "bunx biome check --error-on-warnings .",
-    "lint:fix": "bunx biome check --write .",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
     "typecheck": "bash scripts/typecheck-parallel.sh",
     "test:e2e": "bun run --cwd apps/web playwright test --config e2e/playwright.config.ts",
     "test:e2e:bdd": "bunx playwright test",
-    "release": "bun run scripts/release.ts",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs,json,jsonc,css}": [
-      "bunx biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true"
-    ]
+    "release": "bun run scripts/release.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@playwright/test": "^1.65.2",
-    "@vitest/coverage-v8": "5.1.2",
-    "cf": "1.1.0",
-    "husky": "^9.1.7",
-    "lint-staged": "17.7.0",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "@types/bun": "1.5.0",
+    "cf": "1.1.0"
   },
   "overrides": {
     "@vitest/mocker": "4.1.12",

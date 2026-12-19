@@ -1,6 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { gunzipSync } from "node:zlib";
+
 import type { Snapshot } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { uploadSnapshot } from "../../uploader/webhook.js";
 
 /** Minimal valid snapshot for testing */

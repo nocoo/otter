@@ -4,10 +4,12 @@ import { constants } from "node:fs";
 import { access, lstat, readdir } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
+
 import type { AgentInstallation, AgentKind, CoverageIssue, WorkspaceRegistry } from "@otter/core";
-import { type ParseError, parse as parseJsonc } from "jsonc-parser";
+import { parse as parseJsonc, type ParseError } from "jsonc-parser";
 import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
+
 import { type CapturePlan, digest, readStableFile, resolvePath, within } from "./files.js";
 
 const exec = promisify(execFile);

@@ -7,6 +7,7 @@ import {
 } from "@otter/api";
 import { createBindingDriver } from "@otter/api/lib/db/d1-binding";
 import { Hono } from "hono";
+
 import { validateWebhookToken } from "../services/webhook.js";
 import type { Env, Variables } from "../types.js";
 

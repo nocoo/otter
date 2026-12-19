@@ -3,7 +3,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+
 import type { Collector, Snapshot } from "@otter/core";
+
 import { createDefaultCollectors } from "../collectors/index.js";
 import { ConfigManager } from "../config/manager.js";
 import { exportSnapshot } from "../snapshot/export.js";

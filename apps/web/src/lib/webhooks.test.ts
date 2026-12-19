@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
+
 import { webhookView } from "./webhooks";
 
 it("maps real D1 webhook fields without changing token, dates or state", () => {

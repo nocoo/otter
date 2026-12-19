@@ -1,5 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import { AUTHOR_PROFILE_URL, hashEmail } from "../../lib/public-avatar";
 import meRoute, { decodeJwtPayload } from "../../routes/me";

@@ -1,7 +1,9 @@
 // Unit tests for createApiIconsRoute — auth, validation, R2 write path.
 
+import { beforeEach, describe, expect, it } from "bun:test";
+
 import { Hono } from "hono";
-import { beforeEach, describe, expect, it } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import type { R2BucketLike } from "../../lib/r2";
 import { createApiIconsRoute } from "../../routes/api-icons";

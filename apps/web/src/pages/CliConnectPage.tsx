@@ -4,6 +4,7 @@ import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { ExternalLink, ShieldAlert, Terminal } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+
 import { apiPath } from "@/lib/environment";
 
 function isValidCallback(callback: string): boolean {

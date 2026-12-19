@@ -2,7 +2,9 @@ import { exec } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+
 import type { CollectedFile, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { redactSecrets } from "../utils/redact.js";
 import { BaseCollector } from "./base.js";
 

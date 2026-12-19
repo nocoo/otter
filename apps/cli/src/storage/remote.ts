@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import type { RemoteReceipt, Snapshot, UploadResult } from "@otter/core";
+
 import { uploadSnapshot } from "../uploader/webhook.js";
 import { digest } from "../workspace/files.js";
 import { writePrivate } from "../workspace/registry.js";

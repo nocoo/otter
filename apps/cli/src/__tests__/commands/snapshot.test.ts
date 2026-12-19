@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import type { CollectorResult, Snapshot } from "@otter/core";
-import { describe, expect, it } from "vitest";
+
 import {
   diffSnapshots,
   formatDate,

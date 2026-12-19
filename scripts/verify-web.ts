@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import assert from "node:assert/strict";
+
 import { version } from "../package.json";
 
 const ASSET_PATTERN = /(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g;

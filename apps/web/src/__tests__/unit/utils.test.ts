@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { cn, formatDate, formatDateTime, formatSize, formatTimeAgo } from "@/lib/utils";
 
 describe("utils", () => {

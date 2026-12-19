@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { mkdtemp, open, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
 import { FileCapture } from "../../workspace/files.js";
 import { addSource, editRegistry, readRegistry, syncWorkspace } from "../../workspace/registry.js";
 

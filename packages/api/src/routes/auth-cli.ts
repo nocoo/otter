@@ -10,6 +10,7 @@
 //
 // `callback` MUST be loopback http (CLI cannot serve HTTPS).
 import { type Context, Hono } from "hono";
+
 import { createApiToken } from "../lib/api-token-repo";
 import type { AppEnv } from "../lib/app-env";
 import type { DbDriver } from "../lib/db/driver";

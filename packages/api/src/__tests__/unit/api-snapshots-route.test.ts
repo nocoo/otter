@@ -1,8 +1,10 @@
 // Unit tests for createApiSnapshotsRoute / createApiWebhooksRoute.
 // Uses an in-memory DbDriver and a fake R2BucketLike; no miniflare D1 needed.
 
+import { beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { AppEnv } from "../../lib/app-env";
 import type { DbDriver } from "../../lib/db/driver";
 import type { R2BucketLike } from "../../lib/r2";

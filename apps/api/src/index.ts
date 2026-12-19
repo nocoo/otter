@@ -12,6 +12,7 @@ import { createApp } from "@otter/api";
 import { createBindingDriver } from "@otter/api/lib/db/d1-binding";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
+
 import { envGuardMiddleware } from "./middleware/env-guard.js";
 import { healthRoutes } from "./routes/health.js";
 import { iconsRoutes } from "./routes/icons.js";

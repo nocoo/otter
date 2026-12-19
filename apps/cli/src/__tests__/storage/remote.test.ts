@@ -1,10 +1,12 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+
 import type { Snapshot } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runWorkspaceCommand } from "../../commands/workspace.js";
+
 import { backupTimeline } from "../../commands/workspace-state.js";
+import { runWorkspaceCommand } from "../../commands/workspace.js";
 import { SnapshotStore } from "../../storage/local.js";
 import { RemoteStore, snapshotHash } from "../../storage/remote.js";
 

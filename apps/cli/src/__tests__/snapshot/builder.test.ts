@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { Collector, CollectorResult } from "@otter/core";
-import { describe, expect, it, vi } from "vitest";
 
 // Mocks for node:os/child_process must be declared before importing builder.
 const platformMock = vi.fn(() => "darwin");

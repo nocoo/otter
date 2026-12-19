@@ -4,6 +4,7 @@
 // so the route still works if no JWT-verifying middleware ran (e.g.
 // dev/local with explicit headers). Public name + avatar come from lizheng.blog.
 import { Hono } from "hono";
+
 import type { AppEnv } from "../lib/app-env";
 import { fetchAuthorProfile } from "../lib/public-avatar";
 

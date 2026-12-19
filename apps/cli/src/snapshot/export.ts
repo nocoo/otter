@@ -1,6 +1,8 @@
 import { chmod, mkdir, realpath, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
+
 import type { CollectedFile, Snapshot } from "@otter/core";
+
 import { digest } from "../workspace/files.js";
 import { snapshotFiles } from "./content.js";
 

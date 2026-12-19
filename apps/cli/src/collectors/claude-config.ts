@@ -1,6 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import type { CollectedFile, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 // ---------------------------------------------------------------------------

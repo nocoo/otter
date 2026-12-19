@@ -6,7 +6,7 @@
  * the public endpoints that don't require auth state to exist in D1.
  */
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 
 const baseUrl = (() => {
   const u = process.env.OTTER_L2_BASE_URL;

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import type { Env, Variables } from "../types.js";
 
 // biome-ignore lint/style/useNamingConvention: Hono generic parameter names
@@ -20,7 +21,7 @@ healthRoutes.get("/", async (c) => {
   };
 
   // Check D1 connectivity
-  let d1Latency: number | null = null;
+  let d1Latency: number | null;
   let d1Error: string | null = null;
 
   try {

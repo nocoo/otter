@@ -14,7 +14,9 @@ export { ShellConfigCollector } from "./shell-config.js";
 export { VSCodeCollector } from "./vscode.js";
 
 import { homedir } from "node:os";
+
 import type { Collector } from "@otter/core";
+
 import { AgentWorkspaceCollector } from "./agent-workspace.js";
 import { ApplicationsCollector } from "./applications.js";
 import { ClaudeConfigCollector } from "./claude-config.js";

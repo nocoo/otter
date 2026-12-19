@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { buildApiBaseUrl, executeLogin, resolveHost } from "../../commands/login.js";
 import { ConfigManager } from "../../config/manager.js";
 

@@ -1,4 +1,5 @@
 import type { OtterConfig } from "@otter/core";
+
 import type { ConfigManager } from "../config/manager.js";
 
 export type ConfigAction =

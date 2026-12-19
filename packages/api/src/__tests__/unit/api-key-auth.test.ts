@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, it } from "vitest";
+
 import { createApiToken } from "../../lib/api-token-repo";
 import type { AppEnv } from "../../lib/app-env";
 import type { DbDriver } from "../../lib/db/driver";

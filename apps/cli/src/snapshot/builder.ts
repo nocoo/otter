@@ -1,7 +1,9 @@
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { arch, homedir, hostname, platform, release, userInfo } from "node:os";
+
 import type { Collector, CollectorResult, MachineInfo, Snapshot } from "@otter/core";
+
 import { finalizeSnapshot } from "../collectors/agent-workspace.js";
 
 /**

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { MacOSDefaultsCollector } from "../../collectors/macos-defaults.js";
 
 describe("MacOSDefaultsCollector", () => {

@@ -1,6 +1,8 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+
 import type { Collector, CollectorResult, Snapshot } from "@otter/core";
+
 import { redactCapturedText } from "../utils/redact.js";
 import { discoverWorkspace } from "../workspace/discovery.js";
 import { digest, FileCapture } from "../workspace/files.js";

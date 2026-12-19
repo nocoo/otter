@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { constants, type Stats } from "node:fs";
 import { lstat, open, readdir, readlink } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+
 import type { CaptureRoot, CollectedFile, CoverageIssue, WorkspaceCapture } from "@otter/core";
+
 import { redactCapturedText } from "../utils/redact.js";
 
 export const CAPTURE_POLICY = {

@@ -1,5 +1,7 @@
 import { gzipSync } from "node:zlib";
+
 import type { Snapshot, UploaderConfig, UploadResult } from "@otter/core";
+
 import { digest } from "../workspace/files.js";
 
 const DEFAULT_TIMEOUT_MS = 30_000;

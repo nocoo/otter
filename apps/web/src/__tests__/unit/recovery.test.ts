@@ -1,9 +1,11 @@
+import { describe, expect, it } from "bun:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
 import type { CollectedFile } from "@otter/core";
 import { strFromU8, unzipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+
 import type { SnapshotData } from "../../components/snapshot/types";
 import {
   compareRecovery,

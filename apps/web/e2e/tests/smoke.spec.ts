@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { buildRichSnapshotFixture, getRichSnapshotCounts } from "../support/rich-snapshot";
 
 const richSnapshotId = "ui-rich-meta";

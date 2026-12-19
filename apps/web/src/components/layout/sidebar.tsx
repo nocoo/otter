@@ -22,6 +22,7 @@ import {
 import { Archive, LayoutDashboard, type LucideIcon, Settings } from "@nocoo/basalt/icons";
 import { type ReactNode, useCallback, useState } from "react";
 import { useLocation } from "react-router";
+
 import { useMe } from "@/hooks/use-me";
 import { getDisplayName } from "@/lib/display-name";
 import { APP_VERSION } from "@/lib/version";

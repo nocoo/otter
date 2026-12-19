@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { startLocalServer } from "./environments/server";
 
 export async function startApiE2eServer() {

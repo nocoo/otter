@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import type { Collector, CollectorResult } from "@otter/core";
-import { describe, expect, it } from "vitest";
+
 import { executeScan } from "../../commands/scan.js";
 
 describe("executeScan rich collector integration", () => {

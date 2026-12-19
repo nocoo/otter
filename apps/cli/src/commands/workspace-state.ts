@@ -1,4 +1,5 @@
 import type { Snapshot } from "@otter/core";
+
 import type { SnapshotStore } from "../storage/local.js";
 import { RemoteStore } from "../storage/remote.js";
 

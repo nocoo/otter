@@ -1,8 +1,10 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { CollectorCategory, CollectorResult } from "@otter/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { BaseCollector } from "../../collectors/base.js";
 
 /**

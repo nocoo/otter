@@ -1,6 +1,8 @@
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
+
 import type { CollectedListItem, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 /** Well-known dotfiles to collect from home directory */

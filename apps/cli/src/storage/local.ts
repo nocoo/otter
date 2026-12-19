@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { link, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import type { Snapshot } from "@otter/core";
+
 import { digest } from "../workspace/files.js";
 
 const SNAPSHOT_ID = /^[A-Za-z\d_-]{1,128}$/;
@@ -109,7 +111,7 @@ export class SnapshotStore {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
         const winner = JSON.parse(await readFile(filePath, "utf8")) as Snapshot;
         if (digest(JSON.stringify(winner)) !== digest(JSON.stringify(snapshot)))
-          throw new Error("Snapshot ID already exists with different content");
+          throw new Error("Snapshot ID already exists with different content", { cause: error });
       }
     } finally {
       await rm(temporary, { force: true });

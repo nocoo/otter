@@ -9,11 +9,11 @@
  * not to re-test scan logic (covered in L1).
  */
 
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const baseUrl = (() => {
   const u = process.env.OTTER_L2_BASE_URL;

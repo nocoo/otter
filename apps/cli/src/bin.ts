@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { runMain } from "@nocoo/base-cli";
+
 import { CLI_VERSION, main } from "./cli.js";
 import { runWorkspaceCommand } from "./commands/workspace.js";
 

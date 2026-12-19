@@ -1,6 +1,6 @@
 import { ContentIsland } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
-import { AppMain, AppSkipLink, AppShell as BasaltShell } from "@nocoo/basalt/components/app-shell";
+import { AppMain, AppShell as BasaltShell, AppSkipLink } from "@nocoo/basalt/components/app-shell";
 import {
   Sheet,
   SheetContent,
@@ -12,6 +12,7 @@ import { SidebarProvider } from "@nocoo/basalt/components/sidebar";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useId, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
+
 import { EnvironmentSwitch } from "@/components/layout/environment-switch";
 import { MobileNavProvider, useMobileNav } from "@/components/layout/mobile-nav-context";
 import { PersistedSidebarProvider, Sidebar } from "@/components/layout/sidebar";

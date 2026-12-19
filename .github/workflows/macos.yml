@@ -35,11 +35,11 @@ permissions:
 jobs:
   test:
     name: Native core and workspace UI
-    uses: nocoo/base-ci/.github/workflows/test-job.yml@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+    uses: nocoo/base-ci/.github/workflows/test-job.yml@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
     with:
       runner: "macos-26"
       runtime: "bun"
-      runtime-version: "1.4.2"
+      runtime-version: "1.5.0"
       node-version: "26.15.1"
       install-policy: "blocked"
       timeout-minutes: 25
@@ -52,11 +52,11 @@ jobs:
         build/macos-native/*/*.log
   package:
     name: Universal app and standalone CLI package
-    uses: nocoo/base-ci/.github/workflows/test-job.yml@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+    uses: nocoo/base-ci/.github/workflows/test-job.yml@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
     with:
       runner: "macos-26"
       runtime: "bun"
-      runtime-version: "1.4.2"
+      runtime-version: "1.5.0"
       node-version: "26.15.1"
       install-policy: "blocked"
       timeout-minutes: 25

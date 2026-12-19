@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 
 import { createBindingDriver } from "../../lib/db/d1-binding";
 import { createHttpDriver } from "../../lib/db/d1-http";

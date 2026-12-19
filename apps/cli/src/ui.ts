@@ -123,7 +123,7 @@ export function errorBox(title: string, lines: string[]): void {
     title: pc.red(title),
     message: lines.join("\n"),
     style: {
-      borderColor: "red" as "red",
+      borderColor: "red" as const,
       marginLeft: 0,
     },
   });

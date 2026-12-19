@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
+
 import { buildRichSnapshotFixture } from "../apps/web/e2e/support/rich-snapshot";
 import { startLocalServer } from "./environments/server";
 

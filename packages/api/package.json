@@ -10,9 +10,9 @@
     "./lib/snapshot-collectors": "./src/lib/snapshot-collectors.ts"
   },
   "scripts": {
-    "build": "tsc",
-    "lint": "biome check --error-on-warnings",
-    "typecheck": "tsc --noEmit"
+    "build": "bun check --no-script -p .",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "typecheck": "bun check --no-script -p ."
   },
   "dependencies": {
     "hono": "4.13.23",
@@ -21,7 +21,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "typescript": "7.0.2",
     "@otter/core": "workspace:*"
   }
 }

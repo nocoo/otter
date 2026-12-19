@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import assert from "node:assert/strict";
 import { chmod, cp, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { AgentWorkspaceCollector } from "../../collectors/agent-workspace.js";
 import { executeScan } from "../../commands/scan.js";
 import { backupState } from "../../commands/workspace-state.js";

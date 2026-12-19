@@ -1,4 +1,23 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
+
+interface LiveBody {
+  status: string;
+  version: string;
+  latencyMs: number;
+  checks: {
+    d1: {
+      reachable: boolean;
+      latencyMs: number;
+      error?: string;
+    };
+  };
+  system: {
+    version: string;
+    node: string;
+    uptime: number;
+    env: string;
+  };
+}
 
 vi.mock("../../lib/cf/d1", () => ({
   queryFirst: vi.fn(),
@@ -25,7 +44,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockResolvedValue({ "1": 1 });
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(res.status).toBe(200);
     expect(body.status).toBe("ok");
@@ -48,7 +67,7 @@ describe("GET /v1/live", () => {
     delete process.env.NODE_ENV;
     try {
       const res = await app.request("/v1/live");
-      const body = (await res.json()) as any;
+      const body = (await res.json()) as LiveBody;
       expect(body.system.env).toBe("development");
     } finally {
       if (original !== undefined) process.env.NODE_ENV = original;
@@ -59,7 +78,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockResolvedValue(null);
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(res.status).toBe(200);
     expect(body.status).toBe("ok");
@@ -71,7 +90,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockRejectedValue(new Error("D1 API error (500): timeout"));
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(res.status).toBe(503);
     expect(body.status).toBe("error");
@@ -88,7 +107,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockRejectedValue("network failure");
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(res.status).toBe(503);
     expect(body.status).toBe("error");
@@ -100,7 +119,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockRejectedValue(new Error("Something went wrong"));
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(body.status).toBe("error");
     expect(body.status).not.toBe("ok");
@@ -127,7 +146,7 @@ describe("GET /v1/live", () => {
     mockQueryFirst.mockResolvedValue({ "1": 1 });
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(res.status).toBe(200);
     expect(body.status).toBe("ok");
@@ -148,7 +167,7 @@ describe("GET /v1/live", () => {
     );
 
     const res = await app.request("/v1/live");
-    const body = (await res.json()) as any;
+    const body = (await res.json()) as LiveBody;
 
     expect(body.latencyMs).toBeGreaterThanOrEqual(0);
     expect(body.checks.d1.latencyMs).toBeGreaterThanOrEqual(0);

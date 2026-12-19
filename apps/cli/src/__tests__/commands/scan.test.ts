@@ -1,5 +1,7 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { Collector, CollectorResult } from "@otter/core";
-import { describe, expect, it, vi } from "vitest";
+
 import { executeScan } from "../../commands/scan.js";
 
 function mockCollector(id: string, files: number, lists: number): Collector {

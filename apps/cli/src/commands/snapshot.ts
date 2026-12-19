@@ -1,7 +1,8 @@
 import { pc } from "@nocoo/base-cli";
 import type { Snapshot } from "@otter/core";
+
 import type { SnapshotMeta } from "../storage/local.js";
-import { type Column, formatDate, formatSize, S, type TreeChild, table, tree } from "../ui.js";
+import { type Column, formatDate, formatSize, S, table, tree, type TreeChild } from "../ui.js";
 
 const HOME_DIR_PREFIX = /^\/Users\/[^/]+/;
 

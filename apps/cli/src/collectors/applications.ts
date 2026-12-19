@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { access, readdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+
 import type { CollectedListItem, CollectorCategory, CollectorResult } from "@otter/core";
+
 import { BaseCollector } from "./base.js";
 
 const execAsync = promisify(exec);

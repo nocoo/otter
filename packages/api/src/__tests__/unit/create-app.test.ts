@@ -1,8 +1,10 @@
 // createApp() integration tests — verify that a single factory wires both
 // the legacy /v1/* surface and the new /api/* surface based on options.
 
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { createApp } from "../../app";
 import type { DbDriver } from "../../lib/db/driver";
 import type { R2BucketLike } from "../../lib/r2";

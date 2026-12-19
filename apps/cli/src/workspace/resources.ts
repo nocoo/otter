@@ -1,5 +1,7 @@
 import { basename, dirname, join, relative } from "node:path";
+
 import type { ResourceKind, WorkspaceRegistry, WorkspaceResource } from "@otter/core";
+
 import { type CapturedFile, type CapturePlan, digest, within } from "./files.js";
 
 const INSTRUCTION_NAME =
