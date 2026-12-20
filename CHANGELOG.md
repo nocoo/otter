@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.1.9] - 2026-12-20
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.7.0`, migrate mobile navigation from hand-rolled `Sheet` to `SidebarDrawer`, replace `PersistedSidebarProvider` with `<SidebarProvider storageKey="otter:sidebar-collapsed">`, and adopt structured `SidebarItem` rows.
+
 ## [3.1.8] - 2026-12-19
 
 ### Changed
