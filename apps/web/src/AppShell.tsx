@@ -1,21 +1,14 @@
 import { ContentIsland } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import { AppMain, AppShell as BasaltShell, AppSkipLink } from "@nocoo/basalt/components/app-shell";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@nocoo/basalt/components/sheet";
-import { SidebarProvider } from "@nocoo/basalt/components/sidebar";
+import { SidebarDrawer, SidebarProvider } from "@nocoo/basalt/components/sidebar";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useId, useRef } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { EnvironmentSwitch } from "@/components/layout/environment-switch";
 import { MobileNavProvider, useMobileNav } from "@/components/layout/mobile-nav-context";
-import { PersistedSidebarProvider, Sidebar } from "@/components/layout/sidebar";
+import { Sidebar } from "@/components/layout/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const LABELS: Record<string, string> = {
@@ -82,39 +75,26 @@ function AppShellInner() {
     <BasaltShell layout="responsive" className="relative">
       <AppSkipLink href="#main-content">Skip to main content</AppSkipLink>
       {!isMobile && (
-        <PersistedSidebarProvider>
+        <SidebarProvider storageKey="otter:sidebar-collapsed">
           <Sidebar ariaLabel="Main navigation" />
-        </PersistedSidebarProvider>
+        </SidebarProvider>
       )}
       {isMobile && (
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent
-            id={mobileSheetId}
-            data-slot="sidebar-drawer"
-            side="left"
-            showCloseButton={false}
-            className="basalt-sidebar-drawer max-h-dvh w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-r-0 bg-basalt-background p-0 sm:p-0"
-            onCloseAutoFocus={(event) => {
-              if (menuButton.current) {
-                event.preventDefault();
-                menuButton.current.focus();
-              }
-            }}
-          >
-            <SheetHeader className="sr-only">
-              <SheetTitle>Navigation</SheetTitle>
-              <SheetDescription>Navigate your configuration workspace.</SheetDescription>
-            </SheetHeader>
-            <SidebarProvider collapsed={false}>
-              <Sidebar
-                ariaLabel="Navigation"
-                variant="mobile"
-                onNavigate={() => setMobileOpen(false)}
-                onDismiss={() => setMobileOpen(false)}
-              />
-            </SidebarProvider>
-          </SheetContent>
-        </Sheet>
+        <SidebarDrawer
+          id={mobileSheetId}
+          open={mobileOpen}
+          onOpenChange={setMobileOpen}
+          returnFocusRef={menuButton}
+          title="Navigation"
+          description="Navigate your configuration workspace."
+        >
+          <Sidebar
+            ariaLabel="Navigation"
+            variant="mobile"
+            onNavigate={() => setMobileOpen(false)}
+            onDismiss={() => setMobileOpen(false)}
+          />
+        </SidebarDrawer>
       )}
       <AppMain>
         <AppHeader

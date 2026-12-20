@@ -5,22 +5,12 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
-  SidebarIconItem,
   SidebarItem,
   SidebarNav,
-  SidebarProvider,
   SidebarToggle,
   SidebarUser,
-  useSidebar,
 } from "@nocoo/basalt/components/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@nocoo/basalt/components/tooltip";
 import { Archive, LayoutDashboard, type LucideIcon, Settings } from "@nocoo/basalt/icons";
-import { type ReactNode, useCallback, useState } from "react";
 import { useLocation } from "react-router";
 
 import { useMe } from "@/hooks/use-me";
@@ -28,8 +18,6 @@ import { getDisplayName } from "@/lib/display-name";
 import { APP_VERSION } from "@/lib/version";
 
 const ACCESS_LOGOUT_URL = "/cdn-cgi/access/logout";
-const SIDEBAR_COLLAPSED_KEY = "otter:sidebar-collapsed";
-type SidebarCollapsedPreference = "false" | "true";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -47,51 +35,11 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-const ALL_NAV_ITEMS = GROUPS.flatMap((group) => group.items);
-
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/" || pathname.startsWith("/devices/");
   }
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function usePersistedSidebarCollapsed(
-  key: string,
-  defaultValue: SidebarCollapsedPreference,
-): [SidebarCollapsedPreference, (value: SidebarCollapsedPreference) => void] {
-  const [stored, setStored] = useState<SidebarCollapsedPreference>(() => {
-    if (typeof window === "undefined") return defaultValue;
-    const value = localStorage.getItem(key);
-    return value === "true" || value === "false" ? value : defaultValue;
-  });
-
-  const setValue = useCallback(
-    (next: SidebarCollapsedPreference) => {
-      setStored(next);
-      localStorage.setItem(key, next);
-    },
-    [key],
-  );
-
-  return [stored, setValue];
-}
-
-export function PersistedSidebarProvider({ children }: { children: ReactNode }) {
-  const [stored, setStored] = usePersistedSidebarCollapsed(SIDEBAR_COLLAPSED_KEY, "false");
-  const collapsed = stored === "true";
-  const onCollapsedChange = useCallback(
-    (next: boolean) => {
-      setStored(next ? "true" : "false");
-    },
-    [setStored],
-  );
-
-  return (
-    <SidebarProvider collapsed={collapsed} onCollapsedChange={onCollapsedChange}>
-      {children}
-    </SidebarProvider>
-  );
 }
 
 interface SidebarProps {
@@ -111,8 +59,6 @@ function OtterSidebarBody({
   onDismiss?: () => void;
 }) {
   const { pathname } = useLocation();
-  const { collapsed, peek, peeking } = useSidebar();
-  const railCollapsed = collapsed && !(peek && peeking);
   const { data: user } = useMe();
   const { name, initial, email, avatar } = getDisplayName(user);
 
@@ -144,47 +90,24 @@ function OtterSidebarBody({
         />
       </SidebarHeader>
       <SidebarNav aria-label="Main navigation">
-        {railCollapsed
-          ? ALL_NAV_ITEMS.map((item) => {
+        {GROUPS.map((group) => (
+          <SidebarGroup key={group.label} label={group.label}>
+            {group.items.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href);
               return (
-                <Tooltip key={item.href} delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <SidebarIconItem
-                      href={item.href}
-                      active={active}
-                      aria-label={item.label}
-                      onClick={onNavigate}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    </SidebarIconItem>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={8}>
-                    {item.label}
-                  </TooltipContent>
-                </Tooltip>
+                <SidebarItem
+                  key={item.href}
+                  href={item.href}
+                  active={active}
+                  icon={<Icon strokeWidth={1.5} aria-hidden="true" />}
+                  label={item.label}
+                  onClick={onNavigate}
+                />
               );
-            })
-          : GROUPS.map((group) => (
-              <SidebarGroup key={group.label} label={group.label}>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(pathname, item.href);
-                  return (
-                    <SidebarItem
-                      key={item.href}
-                      href={item.href}
-                      active={active}
-                      onClick={onNavigate}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                      <span className="flex-1 truncate text-left">{item.label}</span>
-                    </SidebarItem>
-                  );
-                })}
-              </SidebarGroup>
-            ))}
+            })}
+          </SidebarGroup>
+        ))}
       </SidebarNav>
       <SidebarFooter>
         <SidebarUser
@@ -202,14 +125,12 @@ function OtterSidebarBody({
 
 export function Sidebar({ ariaLabel, variant = "desktop", onNavigate, onDismiss }: SidebarProps) {
   return (
-    <TooltipProvider delayDuration={0}>
-      <BasaltSidebar aria-label={ariaLabel} resizable={false}>
-        <OtterSidebarBody
-          variant={variant}
-          {...(onNavigate ? { onNavigate } : {})}
-          {...(onDismiss ? { onDismiss } : {})}
-        />
-      </BasaltSidebar>
-    </TooltipProvider>
+    <BasaltSidebar aria-label={ariaLabel} resizable={false}>
+      <OtterSidebarBody
+        variant={variant}
+        {...(onNavigate ? { onNavigate } : {})}
+        {...(onDismiss ? { onDismiss } : {})}
+      />
+    </BasaltSidebar>
   );
 }
