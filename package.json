@@ -1,5 +1,5 @@
 {
-  "name": "otter-monorepo",
+  "name": "otter",
   "version": "3.1.9",
   "private": true,
   "packageManager": "bun@1.5.0",
