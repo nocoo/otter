@@ -35,7 +35,7 @@ permissions:
 jobs:
   test:
     name: Native core and workspace UI
-    uses: nocoo/base-ci/.github/workflows/test-job.yml@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+    uses: nocoo/base-ci/.github/workflows/test-job.yml@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
     with:
       runner: "macos-26"
       runtime: "bun"
@@ -52,7 +52,7 @@ jobs:
         build/macos-native/*/*.log
   package:
     name: Universal app and standalone CLI package
-    uses: nocoo/base-ci/.github/workflows/test-job.yml@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+    uses: nocoo/base-ci/.github/workflows/test-job.yml@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
     with:
       runner: "macos-26"
       runtime: "bun"
