@@ -48,7 +48,7 @@
     "@vitest/mocker": "4.1.12",
     "esbuild": ">=0.28.1",
     "hono": "4.13.26",
-    "vite": ">=8.4.2",
+    "vite": ">=8.4.5",
     "path-to-regexp": ">=8.4.0",
     "picomatch": ">=4.0.4",
     "postcss": ">=8.5.25",
