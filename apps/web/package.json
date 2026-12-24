@@ -11,7 +11,7 @@
     "typecheck": "bun check --no-script -p ."
   },
   "dependencies": {
-    "@nocoo/basalt": "^3.7.0",
+    "@nocoo/basalt": "^3.8.0",
     "@otter/api": "workspace:*",
     "clsx": "^2.1.1",
     "fflate": "0.8.4",
