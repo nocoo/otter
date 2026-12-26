@@ -41,17 +41,16 @@ export function formatMetaLabel(key: string): string {
 }
 
 /**
- * Semantic badge color classes based on meta key meaning.
- * Uses design-system-aligned colors instead of hardcoded values.
+ * Semantic Basalt Badge tone based on meta key meaning.
  */
-export function badgeClassName(key: string): string {
+export function badgeTone(key: string): "success" | "info" | "neutral" {
   if (key === "pinned" || key === "default" || key === "current") {
-    return "border-basalt-heatmap-green-4/30 bg-basalt-heatmap-green-4/10 text-basalt-heatmap-green-4";
+    return "success";
   }
   if (key === "type") {
-    return "border-basalt-info/30 bg-basalt-info/10 text-basalt-info";
+    return "info";
   }
-  return "";
+  return "neutral";
 }
 
 export function listItemKey(item: ListItem, index: number): string {

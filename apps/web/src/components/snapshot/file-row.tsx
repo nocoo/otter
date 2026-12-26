@@ -23,7 +23,11 @@ export function FileRow({ file }: { file: FileData }) {
   return (
     <>
       <LayerCard.Well className="flex items-center gap-3">
-        <FileText className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
+        <FileText
+          className="size-basalt-icon text-basalt-muted-foreground shrink-0"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
         <code
           className="text-xs font-mono text-basalt-foreground truncate flex-1"
           title={file.path}
@@ -43,9 +47,9 @@ export function FileRow({ file }: { file: FileData }) {
               aria-label={copied ? "Copied!" : "Copy content"}
             >
               {copied ? (
-                <Check className="h-3 w-3 text-basalt-heatmap-green-4" strokeWidth={1.5} />
+                <Check className="text-basalt-success" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Copy className="h-3 w-3" strokeWidth={1.5} />
+                <Copy strokeWidth={1.5} aria-hidden="true" />
               )}
             </Button>
           )}
@@ -57,7 +61,7 @@ export function FileRow({ file }: { file: FileData }) {
               title="View file"
               aria-label="View file"
             >
-              <Eye className="h-3 w-3" strokeWidth={1.5} />
+              <Eye strokeWidth={1.5} aria-hidden="true" />
             </Button>
           )}
         </div>

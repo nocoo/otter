@@ -115,7 +115,7 @@ export function DashboardPage() {
                       <DescriptionList.Item term="Files">{device.fileCount}</DescriptionList.Item>
                     </DescriptionList>
                   </LayerCard.Body>
-                  <LayerCard.Footer className="flex flex-wrap items-center gap-2">
+                  <LayerCard.Footer>
                     <Button asChild variant="outline" size="sm">
                       <Link to={`/devices/${encodeURIComponent(device.deviceKey ?? "")}`}>
                         Browse machine →

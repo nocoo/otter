@@ -2,9 +2,7 @@ import { Badge, LayerCard } from "@nocoo/basalt";
 import { AppWindow, CircleCheck } from "@nocoo/basalt/icons";
 import { useState } from "react";
 
-import { cn } from "@/lib/utils";
-
-import { badgeClassName, formatMetaLabel, metaEntries } from "./helpers";
+import { badgeTone, formatMetaLabel, metaEntries } from "./helpers";
 import type { ListItem } from "./types";
 
 interface ListItemRowProps {
@@ -18,9 +16,13 @@ export function ListItemRow({ item, iconUrl, isSshKey }: ListItemRowProps) {
   const [iconError, setIconError] = useState(false);
 
   return (
-    <LayerCard.Well className="flex items-center gap-2.5">
+    <LayerCard.Well className="flex items-center gap-3">
       {isSshKey ? (
-        <CircleCheck className="h-4 w-4 text-basalt-heatmap-green-4 shrink-0" strokeWidth={1.5} />
+        <CircleCheck
+          className="h-4 w-4 text-basalt-success shrink-0"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
       ) : iconUrl && !iconError ? (
         // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onError is for image load fallback, not user interaction
         <img
@@ -33,18 +35,18 @@ export function ListItemRow({ item, iconUrl, isSshKey }: ListItemRowProps) {
           onError={() => setIconError(true)}
         />
       ) : iconUrl ? (
-        <AppWindow className="h-5 w-5 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
+        <AppWindow
+          className="h-5 w-5 text-basalt-muted-foreground shrink-0"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
       ) : null}
       <div className="min-w-0 flex-1">
         <span className="text-sm truncate block">{item.name}</span>
         {entries.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
             {entries.map(([key, value]) => (
-              <Badge
-                key={`${item.name}-${key}`}
-                variant="outline"
-                className={cn("text-xs font-normal", badgeClassName(key))}
-              >
+              <Badge key={`${item.name}-${key}`} tone={badgeTone(key)} variant="outline">
                 {key === "type" ? value : `${formatMetaLabel(key)}: ${value}`}
               </Badge>
             ))}

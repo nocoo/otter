@@ -61,7 +61,7 @@ export function CollectorCard({ collector }: { collector: Collector }) {
               </span>
             )}
             {hasErrors && (
-              <Badge tone="danger" className="text-xs font-normal">
+              <Badge tone="danger">
                 {collector.errors.length} error{collector.errors.length !== 1 ? "s" : ""}
               </Badge>
             )}
@@ -87,8 +87,8 @@ export function CollectorCard({ collector }: { collector: Collector }) {
           {totalLists > 0 && (
             <SectionRule title="Items">
               {hasSshKeys && (
-                <p className="text-xs text-basalt-muted-foreground flex items-center gap-1.5">
-                  <Info className="h-3 w-3 shrink-0" strokeWidth={1.5} />
+                <p className="text-xs text-basalt-muted-foreground flex items-center gap-2">
+                  <Info className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   Keys are detected only — content is never backed up.
                 </p>
               )}
@@ -113,16 +113,16 @@ export function CollectorCard({ collector }: { collector: Collector }) {
           {hasErrors && (
             <SectionRule
               title={
-                <span className="flex items-center gap-1.5 text-basalt-destructive">
+                <span className="flex items-center gap-2 text-basalt-danger">
                   <AlertTriangle className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                   Errors
                 </span>
               }
             >
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {collector.errors.map((err) => (
-                  <li key={err} className="border-l-2 border-basalt-destructive/40 pl-3 py-1.5">
-                    <p className="text-xs text-basalt-destructive/80">{err}</p>
+                  <li key={err} className="border-l-2 border-basalt-danger/40 pl-3 py-1">
+                    <p className="text-xs text-basalt-danger">{err}</p>
                   </li>
                 ))}
               </ul>
@@ -133,15 +133,15 @@ export function CollectorCard({ collector }: { collector: Collector }) {
           {hasSkipped && (
             <SectionRule
               title={
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-2">
                   <SkipForward className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                   Skipped
                 </span>
               }
             >
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {(collector.skipped ?? []).map((msg) => (
-                  <li key={msg} className="border-l-2 border-basalt-border pl-3 py-1.5">
+                  <li key={msg} className="border-l-2 border-basalt-border pl-3 py-1">
                     <p className="text-xs text-basalt-muted-foreground">{msg}</p>
                   </li>
                 ))}

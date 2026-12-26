@@ -85,7 +85,7 @@ export function RecoveryDownload({
         {busy ? "Verifying files…" : resource ? "Download package" : "Download recovery ZIP"}
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-basalt-destructive mt-2">
+        <p role="alert" className="text-sm text-basalt-danger mt-2">
           {error}
         </p>
       )}
@@ -141,12 +141,8 @@ function ResourceContent({
         if (!open) close();
       }}
     >
-      <DialogContent
-        size="xl"
-        closeLabel="Close resource viewer"
-        className="flex max-h-[90vh] flex-col gap-4 overflow-auto p-4 text-sm sm:p-5"
-      >
-        <DialogHeader className="space-y-1 pr-8">
+      <DialogContent size="xl" closeLabel="Close resource viewer">
+        <DialogHeader>
           <DialogTitle className="break-words text-base leading-6">{resource.name}</DialogTitle>
           <DialogDescription className="flex flex-wrap gap-x-2 gap-y-1 text-xs leading-5">
             <span className="min-w-0 break-all">{resource.path}</span>
@@ -165,9 +161,9 @@ function ResourceContent({
           )}
         </div>
         {issues.length > 0 && (
-          <LayerCard role="region" className="text-sm" aria-label="Resource coverage">
+          <LayerCard role="region" aria-label="Resource coverage">
             <LayerCard.Header>Resource coverage</LayerCard.Header>
-            <LayerCard.Body className="space-y-2">
+            <LayerCard.Body className="space-y-2 text-sm">
               {issues.map((issue) => (
                 <p key={`${issue.path}:${issue.status}`}>
                   <strong>{issue.status}</strong> · {issue.reason}
@@ -180,33 +176,31 @@ function ResourceContent({
           </LayerCard>
         )}
         <div className="grid min-w-0 items-start gap-3 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-          <LayerCard
-            role="region"
-            className="overflow-auto max-h-[52vh]"
-            aria-label="Package files"
-          >
+          <LayerCard role="region" aria-label="Package files">
             <LayerCard.Header className="text-sm font-medium">Package files</LayerCard.Header>
-            <LayerCard.Body className="space-y-1 p-2">
-              {files
-                .filter((f) => f.kind !== "directory")
-                .map((f) => (
-                  <Button
-                    size="sm"
-                    variant={file?.path === f.path ? "secondary" : "ghost"}
-                    aria-pressed={file?.path === f.path}
-                    key={f.path}
-                    onClick={() => setSelected(f.path)}
-                    className="h-auto min-h-11 w-full justify-start whitespace-normal break-all px-3 py-2 text-left font-mono text-xs leading-5 sm:min-h-9"
-                  >
-                    {f.relativePath ?? f.path}
-                  </Button>
-                ))}
+            <LayerCard.Body>
+              <div className="-m-basalt-space-sm max-h-96 space-y-1 overflow-y-auto p-basalt-space-sm">
+                {files
+                  .filter((f) => f.kind !== "directory")
+                  .map((f) => (
+                    <Button
+                      size="sm"
+                      variant={file?.path === f.path ? "secondary" : "ghost"}
+                      aria-pressed={file?.path === f.path}
+                      key={f.path}
+                      onClick={() => setSelected(f.path)}
+                      className="h-auto min-h-11 w-full justify-start whitespace-normal break-all px-3 py-2 text-left font-mono text-xs leading-5 sm:min-h-9"
+                    >
+                      {f.relativePath ?? f.path}
+                    </Button>
+                  ))}
+              </div>
             </LayerCard.Body>
           </LayerCard>
           <LayerCard role="region" aria-label="Resource preview" className="min-w-0">
             {file ? (
               <>
-                <LayerCard.Header className="flex-wrap items-center gap-2 py-2">
+                <LayerCard.Header className="flex-wrap">
                   <span className="text-xs text-basalt-muted-foreground">
                     {formatSize(file.sizeBytes)} · mode {file.mode?.toString(8) ?? "unknown"}
                     {file.redacted && " · credentials redacted"}
@@ -221,7 +215,7 @@ function ResourceContent({
                     Download file
                   </Button>
                 </LayerCard.Header>
-                <LayerCard.Well className="space-y-3 p-3">
+                <LayerCard.Well className="space-y-3">
                   {file.links?.length ? (
                     <Accordion type="single" collapsible>
                       <AccordionItem value="links">
@@ -237,7 +231,7 @@ function ResourceContent({
                   {file.encoding === "base64" ? (
                     <p className="text-sm">Binary asset preserved. Download to view it.</p>
                   ) : (
-                    <pre className="max-h-[45vh] overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5">
+                    <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5">
                       {file.content.slice(0, 512000)}
                       {file.content.length > 512000 &&
                         "\n…Preview truncated. Download the complete file."}
@@ -285,7 +279,7 @@ function SourceGitState({ root }: { root: CaptureRoot }) {
           : "Remote not checked; tracking refs may be stale"}
       </p>
       {(git.fetchError || git.error) && (
-        <p className="text-basalt-destructive">{git.fetchError || git.error}</p>
+        <p className="text-basalt-danger">{git.fetchError || git.error}</p>
       )}
     </div>
   );
@@ -306,9 +300,9 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
       `${r.name} ${r.path} ${r.kind}`.toLowerCase().includes(search.toLowerCase()),
   );
   return (
-    <div className="space-y-5">
+    <div className="space-y-basalt-layout-lg">
       <LayerCard>
-        <LayerCard.Header className="flex-wrap items-center">
+        <LayerCard.Header className="flex-wrap">
           <h2 className="text-sm font-medium text-basalt-foreground">
             {coverageLabel(w.coverage.complete)}
           </h2>
@@ -325,7 +319,7 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
         </LayerCard.Body>
       </LayerCard>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="flex flex-wrap h-auto gap-1">
+        <TabsList>
           <TabsTrigger value="sources">Sources</TabsTrigger>
           <TabsTrigger value="agents">Agents & profiles</TabsTrigger>
           <TabsTrigger value="resources">Files & resources</TabsTrigger>
@@ -342,11 +336,11 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
                     <LayerCard>
                       <LayerCard.Header>
                         <h2 className="flex items-center gap-2 text-sm font-medium text-basalt-foreground">
-                          <FolderGit2 size={18} />
+                          <FolderGit2 size={18} aria-hidden="true" />
                           {root.label}
                         </h2>
                       </LayerCard.Header>
-                      <LayerCard.Body className="space-y-3">
+                      <LayerCard.Body className="space-y-2">
                         <p className="text-xs text-basalt-muted-foreground break-all">
                           {root.path}
                         </p>
@@ -356,9 +350,11 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
                             : "Partial coverage"}{" "}
                           · {w.resources.filter((r) => r.sourceId === root.id).length} resources
                         </p>
-                        <LayerCard.Well className="rounded-basalt-lg p-3">
-                          <SourceGitState root={root} />
-                        </LayerCard.Well>
+                      </LayerCard.Body>
+                      <LayerCard.Well>
+                        <SourceGitState root={root} />
+                      </LayerCard.Well>
+                      <LayerCard.Footer>
                         <Button
                           size="sm"
                           variant="outline"
@@ -370,14 +366,17 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
                         >
                           Browse source and consumers
                         </Button>
-                      </LayerCard.Body>
+                      </LayerCard.Footer>
                     </LayerCard>
                   </article>
                 ))}
               {!w.roots.some((r) => r.role === "source") && (
-                <p className="p-5 text-sm text-basalt-muted-foreground">
-                  No registered sources. Independent Agent configurations remain included below.
-                </p>
+                <LayerCard className="lg:col-span-2">
+                  <LayerCard.Empty
+                    title="No registered sources"
+                    description="Independent Agent configurations remain included below."
+                  />
+                </LayerCard>
               )}
             </div>
           </SectionRule>

@@ -138,7 +138,7 @@ for (const theme of ["light", "dark"] as const) {
       const preview = dialog.getByRole("region", { name: "Resource preview" }).locator("pre");
       await expect(preview).toHaveCSS("font-size", "12px");
       await expect(preview).toHaveCSS("line-height", "20px");
-      await expect(preview.locator("..")).toHaveCSS("padding", "12px");
+      await expect(preview.locator("..")).toHaveCSS("padding", "16px");
       expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
       await dialog.getByRole("button", { name: "Close resource viewer" }).click();
       await page.getByRole("button", { name: "local", exact: true }).click();

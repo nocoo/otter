@@ -31,13 +31,8 @@ export function ExportSection({ data, snapshotId }: ExportSectionProps) {
               Download the full snapshot as JSON
             </span>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-basalt-space-md"
-            onClick={handleDownload}
-          >
-            <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <Button variant="outline" size="sm" onClick={handleDownload}>
+            <Download strokeWidth={1.5} aria-hidden="true" />
             Export JSON
           </Button>
         </div>

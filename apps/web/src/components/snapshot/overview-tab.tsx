@@ -33,7 +33,7 @@ function CategoryBreakdownChart({ collectors }: { collectors: Collector[] }) {
 
   return (
     <LayerCard>
-      <LayerCard.Header className="text-sm font-medium">By Category</LayerCard.Header>
+      <LayerCard.Header>By Category</LayerCard.Header>
       <LayerCard.Body>
         <DonutChart
           data={chartData}
@@ -42,7 +42,7 @@ function CategoryBreakdownChart({ collectors }: { collectors: Collector[] }) {
           showLegend
           valueFormatter={(value) => value + (value !== 1 ? " collectors" : " collector")}
           dataAlternative={
-            <LayerCard.Well className="space-y-2 rounded-basalt-lg p-3 text-xs leading-5">
+            <LayerCard.Well className="space-y-2 leading-5">
               {chartData.map((category) => (
                 <div
                   key={category.name}
@@ -73,7 +73,7 @@ function TopCollectorsChart({ collectors }: { collectors: Collector[] }) {
 
   return (
     <LayerCard>
-      <LayerCard.Header className="text-sm font-medium">Top Collectors</LayerCard.Header>
+      <LayerCard.Header>Top Collectors</LayerCard.Header>
       {topCollectors.length === 0 ? (
         <LayerCard.Empty title="No files captured" />
       ) : (
@@ -85,7 +85,7 @@ function TopCollectorsChart({ collectors }: { collectors: Collector[] }) {
             className="h-40 w-full"
             valueFormatter={(value) => value + (value !== 1 ? " files" : " file")}
             dataAlternative={
-              <LayerCard.Well className="space-y-2 rounded-basalt-lg p-3 text-xs leading-5">
+              <LayerCard.Well className="space-y-2 leading-5">
                 {topCollectors.map((collector) => (
                   <div key={collector.x} className="flex items-center justify-between gap-3">
                     <span className="font-medium text-basalt-foreground">{collector.x}</span>
@@ -118,40 +118,34 @@ function IssuesSection({ collectors }: { collectors: Collector[] }) {
       <div className="grid gap-4 lg:grid-cols-2">
         {errors.length > 0 && (
           <LayerCard>
-            <LayerCard.Header className="text-sm font-medium text-basalt-destructive">
+            <LayerCard.Header className="text-basalt-danger">
               {errors.length} Error{errors.length !== 1 ? "s" : ""}
             </LayerCard.Header>
-            <LayerCard.Body>
-              <ul className="space-y-2">
+            <LayerCard.Well>
+              <ul className="space-y-3 text-xs">
                 {errors.map((error, index) => (
                   <li key={[error.collector, error.message, index].join(":")}>
-                    <LayerCard.Well className="rounded-basalt-lg p-3 text-xs">
-                      <p className="font-medium">{error.collector}</p>
-                      <p className="mt-1 text-basalt-destructive">{error.message}</p>
-                    </LayerCard.Well>
+                    <p className="font-medium text-basalt-foreground">{error.collector}</p>
+                    <p className="mt-1 text-basalt-danger">{error.message}</p>
                   </li>
                 ))}
               </ul>
-            </LayerCard.Body>
+            </LayerCard.Well>
           </LayerCard>
         )}
         {skipped.length > 0 && (
           <LayerCard>
-            <LayerCard.Header className="text-sm font-medium">
-              {skipped.length} Skipped
-            </LayerCard.Header>
-            <LayerCard.Body>
-              <ul className="space-y-2">
+            <LayerCard.Header>{skipped.length} Skipped</LayerCard.Header>
+            <LayerCard.Well>
+              <ul className="space-y-3 text-xs">
                 {skipped.map((item, index) => (
                   <li key={[item.collector, item.message, index].join(":")}>
-                    <LayerCard.Well className="rounded-basalt-lg p-3 text-xs">
-                      <p className="font-medium">{item.collector}</p>
-                      <p className="mt-1 text-basalt-muted-foreground">{item.message}</p>
-                    </LayerCard.Well>
+                    <p className="font-medium text-basalt-foreground">{item.collector}</p>
+                    <p className="mt-1 text-basalt-muted-foreground">{item.message}</p>
                   </li>
                 ))}
               </ul>
-            </LayerCard.Body>
+            </LayerCard.Well>
           </LayerCard>
         )}
       </div>

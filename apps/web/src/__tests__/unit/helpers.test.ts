@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import {
-  badgeClassName,
+  badgeTone,
   computeIconUrl,
   formatDateTime,
   formatMetaLabel,
@@ -98,25 +98,25 @@ describe("snapshot helpers", () => {
     });
   });
 
-  describe("badgeClassName", () => {
-    it("returns success classes for pinned", () => {
-      expect(badgeClassName("pinned")).toContain("text-basalt-heatmap-green-4");
+  describe("badgeTone", () => {
+    it("returns success tone for pinned", () => {
+      expect(badgeTone("pinned")).toBe("success");
     });
 
-    it("returns success classes for default", () => {
-      expect(badgeClassName("default")).toContain("text-basalt-heatmap-green-4");
+    it("returns success tone for default", () => {
+      expect(badgeTone("default")).toBe("success");
     });
 
-    it("returns success classes for current", () => {
-      expect(badgeClassName("current")).toContain("text-basalt-heatmap-green-4");
+    it("returns success tone for current", () => {
+      expect(badgeTone("current")).toBe("success");
     });
 
-    it("returns info classes for type", () => {
-      expect(badgeClassName("type")).toContain("text-basalt-info");
+    it("returns info tone for type", () => {
+      expect(badgeTone("type")).toBe("info");
     });
 
-    it("returns empty string for unknown keys", () => {
-      expect(badgeClassName("version")).toBe("");
+    it("returns neutral tone for unknown keys", () => {
+      expect(badgeTone("version")).toBe("neutral");
     });
   });
 

@@ -6,6 +6,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -145,12 +146,10 @@ export function SettingsPage() {
                 New Token
               </Button>
             </DialogTrigger>
-            <DialogContent className="flex flex-col gap-4 p-4 text-sm sm:p-5">
-              <DialogHeader className="space-y-1">
-                <DialogTitle className="text-base leading-6">Create Webhook Token</DialogTitle>
-                <DialogDescription className="text-xs leading-5">
-                  A friendly name to identify this token.
-                </DialogDescription>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create Webhook Token</DialogTitle>
+                <DialogDescription>A friendly name to identify this token.</DialogDescription>
               </DialogHeader>
               <form
                 className="space-y-4"
@@ -169,18 +168,18 @@ export function SettingsPage() {
                   />
                 </div>
                 {actionError && (
-                  <p role="alert" className="text-sm text-basalt-destructive">
+                  <p role="alert" className="text-sm text-basalt-danger">
                     {actionError}
                   </p>
                 )}
-                <div className="flex justify-end gap-2">
+                <DialogFooter>
                   <Button variant="outline" onClick={() => setDialogOpen(false)}>
                     Cancel
                   </Button>
                   <Button type="submit" loading={creating} disabled={!newLabel.trim()}>
                     {creating ? "Creating..." : "Create"}
                   </Button>
-                </div>
+                </DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
@@ -191,7 +190,7 @@ export function SettingsPage() {
           <Code>otter config set webhook.url &lt;url&gt;</Code>
         </p>
         {actionError && !dialogOpen && (
-          <p role="alert" className="mb-3 text-sm text-basalt-destructive">
+          <p role="alert" className="mb-3 text-sm text-basalt-danger">
             {actionError}
           </p>
         )}
@@ -224,7 +223,7 @@ export function SettingsPage() {
                 .href;
               return (
                 <LayerCard key={webhook.id}>
-                  <LayerCard.Header className="flex flex-wrap items-center justify-between gap-2">
+                  <LayerCard.Header className="flex-wrap">
                     <div className="flex min-w-0 items-center gap-2">
                       <h3 className="truncate text-sm font-medium">{webhook.label}</h3>
                       <Badge tone={webhook.isActive ? "success" : "neutral"}>
@@ -253,7 +252,7 @@ export function SettingsPage() {
                     <code className="min-w-0 flex-1 break-all text-xs">{url}</code>
                     <CopyButton text={url} />
                   </LayerCard.Well>
-                  <LayerCard.Footer className="flex flex-wrap gap-3 text-xs text-basalt-muted-foreground">
+                  <LayerCard.Footer className="gap-3 text-xs text-basalt-muted-foreground">
                     <span>Created {formatDate(webhook.createdAt)}</span>
                     {webhook.lastUsedAt && (
                       <span>Last used {formatDateTime(webhook.lastUsedAt)}</span>

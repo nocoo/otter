@@ -139,7 +139,7 @@ function CodeEditor({ tokens, lineCount }: { tokens: ThemedToken[][] | null; lin
   if (!tokens) return null;
 
   return (
-    <div className="font-mono text-xs leading-[1.7]">
+    <div className="font-mono text-xs leading-5">
       {tokens.map((lineTokens, lineIdx) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional, index is the natural key
@@ -148,13 +148,13 @@ function CodeEditor({ tokens, lineCount }: { tokens: ThemedToken[][] | null; lin
         >
           {/* Line number gutter */}
           <span
-            className="shrink-0 select-none text-right pr-4 pl-4 sticky left-0 text-basalt-muted-foreground bg-basalt-bright"
-            style={{ minWidth: `calc(${gutterWidth} + 2rem)` }}
+            className="shrink-0 select-none text-right pr-4 text-basalt-muted-foreground"
+            style={{ minWidth: `calc(${gutterWidth} + 1rem)` }}
           >
             {lineIdx + 1}
           </span>
           {/* Code content — wraps */}
-          <span className="flex-1 whitespace-pre-wrap break-all pr-4 py-0">
+          <span className="flex-1 whitespace-pre-wrap break-all py-0">
             {lineTokens.length === 0
               ? "\n"
               : lineTokens.map((token, tokenIdx) => (
@@ -179,7 +179,7 @@ function PlainEditor({ content, lineCount }: { content: string; lineCount: numbe
   const lines = content.split("\n");
 
   return (
-    <div className="font-mono text-xs leading-[1.7]">
+    <div className="font-mono text-xs leading-5">
       {lines.map((line, lineIdx) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional, index is the natural key
@@ -187,12 +187,12 @@ function PlainEditor({ content, lineCount }: { content: string; lineCount: numbe
           className="flex hover:bg-basalt-accent"
         >
           <span
-            className="shrink-0 select-none text-right pr-4 pl-4 sticky left-0 text-basalt-muted-foreground bg-basalt-bright"
-            style={{ minWidth: `calc(${gutterWidth} + 2rem)` }}
+            className="shrink-0 select-none text-right pr-4 text-basalt-muted-foreground"
+            style={{ minWidth: `calc(${gutterWidth} + 1rem)` }}
           >
             {lineIdx + 1}
           </span>
-          <span className="flex-1 whitespace-pre-wrap break-all pr-4 py-0 text-basalt-foreground">
+          <span className="flex-1 whitespace-pre-wrap break-all py-0 text-basalt-foreground">
             {line || "\n"}
           </span>
         </div>
@@ -272,25 +272,21 @@ export function FileViewerDialog({ file, open, onOpenChange }: FileViewerDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="xl"
-        closeLabel="Close file viewer"
-        className="flex max-h-[85vh] flex-col gap-4 p-4 text-sm sm:p-5"
-      >
+      <DialogContent size="xl" closeLabel="Close file viewer">
         {/* Header */}
         <DialogHeader className="shrink-0">
-          <div className="flex items-start justify-between gap-3 pr-8">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <DialogTitle className="truncate text-base leading-6">{filename}</DialogTitle>
               <DialogDescription className="break-all text-xs leading-5">
                 {file?.path}
               </DialogDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={handleCopy} className="shrink-0 gap-1">
+            <Button variant="outline" size="sm" onClick={handleCopy} className="shrink-0">
               {copied ? (
-                <Check className="h-3 w-3 text-basalt-heatmap-green-4" strokeWidth={1.5} />
+                <Check className="text-basalt-success" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Copy className="h-3 w-3" strokeWidth={1.5} />
+                <Copy strokeWidth={1.5} aria-hidden="true" />
               )}
               {copied ? "Copied" : "Copy"}
             </Button>
@@ -298,34 +294,34 @@ export function FileViewerDialog({ file, open, onOpenChange }: FileViewerDialogP
         </DialogHeader>
 
         {/* Code editor area */}
-        <LayerCard className="flex min-h-0 flex-1 flex-col" padding="none">
-          <LayerCard.Well className="min-h-0 flex-1 overflow-auto px-0 py-2">
-            {loading ? (
-              <LayerCard.Loading label="Loading file content" />
-            ) : tokens ? (
-              <CodeEditor tokens={tokens} lineCount={lineCount} />
-            ) : content ? (
-              <PlainEditor content={content} lineCount={lineCount} />
-            ) : (
-              <div className="flex items-center justify-center py-12 text-sm text-basalt-muted-foreground">
-                No content available
-              </div>
-            )}
-          </LayerCard.Well>
+        <LayerCard className="min-h-0 flex-1">
+          {!loading && !tokens && !content ? (
+            <LayerCard.Empty title="No content available" />
+          ) : (
+            <LayerCard.Well className="min-h-0 flex-1 overflow-auto">
+              {loading ? (
+                <LayerCard.Loading label="Loading file content" />
+              ) : tokens ? (
+                <CodeEditor tokens={tokens} lineCount={lineCount} />
+              ) : (
+                <PlainEditor content={content} lineCount={lineCount} />
+              )}
+            </LayerCard.Well>
+          )}
 
           {/* Footer stats */}
           {stats && (
-            <LayerCard.Footer className="shrink-0 justify-start gap-x-4 gap-y-2 py-2 text-xs text-basalt-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <FileText className="h-3 w-3" strokeWidth={1.5} />
+            <LayerCard.Footer className="shrink-0 justify-start gap-x-4 gap-y-2 text-xs text-basalt-muted-foreground">
+              <span className="flex items-center gap-1">
+                <FileText className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                 {formatSize(stats.size)}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Hash className="h-3 w-3" strokeWidth={1.5} />
+              <span className="flex items-center gap-1">
+                <Hash className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                 {stats.lines.toLocaleString()} line{stats.lines !== 1 ? "s" : ""}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Type className="h-3 w-3" strokeWidth={1.5} />
+              <span className="flex items-center gap-1">
+                <Type className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                 {stats.words.toLocaleString()} word{stats.words !== 1 ? "s" : ""}
               </span>
             </LayerCard.Footer>
