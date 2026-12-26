@@ -61,20 +61,20 @@ test.describe("Navigation", () => {
   test("breadcrumbs show correct path segments", async ({ page }) => {
     // Machines shows "Home"
     await page.goto("/");
-    await expect(page.locator("header").getByRole("heading", { name: "Home" })).toBeVisible();
+    await expect(page.getByTestId("app-header").getByText("Home", { exact: true })).toBeVisible();
 
     // Snapshots page shows "Home > Snapshots"
     await page.goto("/snapshots");
     await expect(page.locator("header nav").getByText("Home")).toBeVisible();
     await expect(
-      page.getByTestId("app-header").getByRole("heading", { name: "Snapshots", exact: true }),
+      page.getByTestId("app-header").getByText("Snapshots", { exact: true }),
     ).toBeVisible();
 
     // Settings page shows "Home > Settings"
     await page.goto("/settings");
     await expect(page.locator("header nav").getByText("Home")).toBeVisible();
     await expect(
-      page.getByTestId("app-header").getByRole("heading", { name: "Settings", exact: true }),
+      page.getByTestId("app-header").getByText("Settings", { exact: true }),
     ).toBeVisible();
   });
 

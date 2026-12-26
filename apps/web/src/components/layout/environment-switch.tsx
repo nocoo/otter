@@ -31,8 +31,8 @@ export function EnvironmentSwitch() {
   return (
     <>
       <SegmentControl
-        legend="Environment"
-        className="mr-2 [&>legend]:sr-only [&_[data-slot=segment-control-viewport]]:overflow-visible [&_[data-slot=segment-control-viewport]]:pb-0"
+        aria-label="Environment"
+        className="mr-2"
         value={environment.mode ?? ""}
         disabled={busy}
         onValueChange={(mode) => void change(mode)}
@@ -43,7 +43,7 @@ export function EnvironmentSwitch() {
         ]}
       />
       {error && (
-        <span role="alert" className="max-w-64 text-xs text-basalt-destructive">
+        <span role="alert" className="max-w-64 text-xs text-basalt-danger">
           {error}
         </span>
       )}

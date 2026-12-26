@@ -113,6 +113,7 @@ function AppShellInner() {
             ) : undefined
           }
           title={title}
+          titleAs="span"
           {...(breadcrumbs ? { breadcrumbs, breadcrumbsLabel: "Breadcrumb" } : {})}
           actions={
             <>
