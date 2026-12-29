@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.1.10] - 2026-12-29
+
+### Changed
+
+- Harden `/api/live` per `system1-live` (B2): short-circuit `GET /api/live` in Worker before auth middleware, fail closed (`503` `status: "down"`) when D1/R2 bindings (`DB`, `SNAPSHOTS`, `ICONS`) are missing with no silent HTTP D1 fallback, probe `SELECT 1 AS ok` within a shared 2,000 ms `withDeadline` timeout, remove raw error and `process.versions.node` leaks, log `console.error` on 503 only, and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
+- Upgrade `@nocoo/basalt` to `^3.10.0` and normalize web shell header, slot padding, radii, spacing, and semantic ink tokens.
+
 ## [3.1.9] - 2026-12-20
 
 ### Changed
