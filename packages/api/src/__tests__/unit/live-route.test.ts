@@ -1,19 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "bun:test";
+import { beforeEach, describe, expect, it, spyOn, vi } from "bun:test";
+
+import { Hono } from "hono";
 
 interface LiveBody {
   status: string;
   version: string;
   latencyMs: number;
-  checks: {
-    d1: {
-      reachable: boolean;
-      latencyMs: number;
-      error?: string;
-    };
-  };
+  checks: Record<string, "ok" | "error">;
   system: {
     version: string;
-    node: string;
     uptime: number;
     env: string;
   };
@@ -28,41 +23,51 @@ vi.mock("../../lib/version", () => ({
 }));
 
 import { createApp } from "../../app";
+import { queryFirst } from "../../lib/cf/d1";
+import { createLiveRoute } from "../../routes/live";
+import { createMockDriver } from "./_mock-driver";
 
 const app = createApp();
-
-import { queryFirst } from "../../lib/cf/d1";
-
 const mockQueryFirst = vi.mocked(queryFirst);
 
-describe("GET /v1/live", () => {
+describe("GET /v1/live & createLiveRoute", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns status ok when D1 is reachable", async () => {
-    mockQueryFirst.mockResolvedValue({ "1": 1 });
+  it("returns 200 with required headers and no success logs when D1 is reachable", async () => {
+    const logSpy = spyOn(console, "log").mockImplementation(() => {});
+    const infoSpy = spyOn(console, "info").mockImplementation(() => {});
+    try {
+      mockQueryFirst.mockResolvedValue({ ok: 1 });
 
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
+      const res = await app.request("/v1/live");
+      const body = (await res.json()) as LiveBody;
 
-    expect(res.status).toBe(200);
-    expect(body.status).toBe("ok");
-    expect(body.version).toBe("2.0.0");
-    expect(body.checks.d1.reachable).toBe(true);
-    expect(body.checks.d1).not.toHaveProperty("snapshots");
-    expect(typeof body.checks.d1.latencyMs).toBe("number");
-    expect(typeof body.latencyMs).toBe("number");
-
-    expect(body.system).toBeDefined();
-    expect(body.system.version).toBe("2.0.0");
-    expect(typeof body.system.node).toBe("string");
-    expect(typeof body.system.uptime).toBe("number");
-    expect(typeof body.system.env).toBe("string");
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(res.headers.get("x-robots-tag")).toBe("noindex");
+      expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(body.status).toBe("ok");
+      expect(body.version).toBe("2.0.0");
+      expect(body.checks).toEqual({ db: "ok" });
+      expect(typeof body.latencyMs).toBe("number");
+      expect(body.system.version).toBe("2.0.0");
+      expect(body.system).not.toHaveProperty("node");
+      expect(typeof body.system.uptime).toBe("number");
+      expect(typeof body.system.env).toBe("string");
+      expect(logSpy).not.toHaveBeenCalled();
+      expect(infoSpy).not.toHaveBeenCalled();
+      expect(mockQueryFirst).toHaveBeenCalledWith("SELECT 1 AS ok");
+    } finally {
+      logSpy.mockRestore();
+      infoSpy.mockRestore();
+    }
   });
 
   it("falls back to 'development' env label when NODE_ENV is unset", async () => {
-    mockQueryFirst.mockResolvedValue({ "1": 1 });
+    mockQueryFirst.mockResolvedValue({ ok: 1 });
     const original = process.env.NODE_ENV;
     delete process.env.NODE_ENV;
     try {
@@ -74,102 +79,146 @@ describe("GET /v1/live", () => {
     }
   });
 
-  it("returns status ok when the D1 request succeeds without a row", async () => {
-    mockQueryFirst.mockResolvedValue(null);
-
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
-
-    expect(res.status).toBe(200);
-    expect(body.status).toBe("ok");
-    expect(body.checks.d1.reachable).toBe(true);
-    expect(body.checks.d1).not.toHaveProperty("snapshots");
+  it("returns 503 down when D1 returns null or unexpected result", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mockQueryFirst.mockResolvedValue(null);
+      const res = await app.request("/v1/live");
+      const body = (await res.json()) as LiveBody;
+      expect(res.status).toBe(503);
+      expect(body.status).toBe("down");
+      expect(body.checks).toEqual({ db: "error" });
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "unexpected_result");
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
-  it("returns status error with 503 when D1 fails", async () => {
-    mockQueryFirst.mockRejectedValue(new Error("D1 API error (500): timeout"));
+  it("returns 503 down without leaking raw error when D1 fails", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mockQueryFirst.mockRejectedValue(new Error("D1 API error (500): secret timeout"));
 
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
+      const res = await app.request("/v1/live");
+      const body = (await res.json()) as LiveBody;
 
-    expect(res.status).toBe(503);
-    expect(body.status).toBe("error");
-    expect(body.version).toBe("2.0.0");
-    expect(body.checks.d1.reachable).toBe(false);
-    expect(body.checks.d1.error).toBe("D1 API error (500): timeout");
-    expect(typeof body.checks.d1.latencyMs).toBe("number");
-
-    expect(body.system).toBeDefined();
-    expect(typeof body.system.uptime).toBe("number");
+      expect(res.status).toBe(503);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(res.headers.get("x-robots-tag")).toBe("noindex");
+      expect(body.status).toBe("down");
+      expect(body.version).toBe("2.0.0");
+      expect(body.checks).toEqual({ db: "error" });
+      expect(JSON.stringify(body)).not.toContain("secret timeout");
+      expect(errSpy).toHaveBeenCalledWith(
+        "live_check_db_failed",
+        "D1 API error (500): secret timeout",
+      );
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
-  it("returns status error with string error for non-Error throws", async () => {
-    mockQueryFirst.mockRejectedValue("network failure");
-
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
-
-    expect(res.status).toBe(503);
-    expect(body.status).toBe("error");
-    expect(body.checks.d1.reachable).toBe(false);
-    expect(body.checks.d1.error).toBe("D1 connectivity check failed");
+  it("handles non-Error throws without leaking detail", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mockQueryFirst.mockRejectedValue("network failure");
+      const res = await app.request("/v1/live");
+      const body = (await res.json()) as LiveBody;
+      expect(res.status).toBe(503);
+      expect(body.status).toBe("down");
+      expect(JSON.stringify(body)).not.toContain("network failure");
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "network failure");
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
-  it("error response never contains 'ok' in any field", async () => {
-    mockQueryFirst.mockRejectedValue(new Error("Something went wrong"));
-
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
-
-    expect(body.status).toBe("error");
-    expect(body.status).not.toBe("ok");
-    expect(body.checks.d1.error).not.toContain("ok");
+  it("fails closed with 503 when requireBinding is set and driver is missing (no HTTP fallback)", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const workerLive = new Hono();
+      workerLive.route(
+        "/api/live",
+        createLiveRoute({
+          getDriver: () => undefined,
+          requireBinding: true,
+          checkBuckets: () => ({ snapshots: true, icons: true }),
+        }),
+      );
+      const res = await workerLive.request("/api/live");
+      const body = (await res.json()) as LiveBody;
+      expect(res.status).toBe(503);
+      expect(body.status).toBe("down");
+      expect(body.checks).toEqual({ db: "error", snapshots: "ok", icons: "ok" });
+      expect(mockQueryFirst).not.toHaveBeenCalled();
+      expect(errSpy).toHaveBeenCalledWith("live_check_missing_binding", "DB");
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
-  it("sets no-cache headers on success", async () => {
-    mockQueryFirst.mockResolvedValue({ "1": 1 });
-
-    const res = await app.request("/v1/live");
-
-    expect(res.headers.get("Cache-Control")).toBe("no-store, no-cache, must-revalidate");
+  it("returns 503 when SNAPSHOTS or ICONS R2 bindings are missing", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { driver } = createMockDriver({
+        responses: [{ match: "SELECT 1", rows: [{ ok: 1 }] }],
+      });
+      const workerLive = new Hono();
+      workerLive.route(
+        "/api/live",
+        createLiveRoute({
+          getDriver: () => driver,
+          requireBinding: true,
+          checkBuckets: () => ({ snapshots: false, icons: false }),
+        }),
+      );
+      const res = await workerLive.request("/api/live");
+      const body = (await res.json()) as LiveBody;
+      expect(res.status).toBe(503);
+      expect(body.status).toBe("down");
+      expect(body.checks).toEqual({ db: "ok", snapshots: "error", icons: "error" });
+      expect(errSpy).toHaveBeenCalledWith("live_check_missing_binding", "SNAPSHOTS");
+      expect(errSpy).toHaveBeenCalledWith("live_check_missing_binding", "ICONS");
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 
-  it("sets no-cache headers on error", async () => {
-    mockQueryFirst.mockRejectedValue(new Error("fail"));
+  it("returns 503 when D1 probe exceeds shared deadline", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const slowDriver = {
+        query: async () => [],
+        queryFirst: () => new Promise<null>(() => {}),
+        execute: async () => ({ changes: 0, lastRowId: null }),
+        batch: async () => {},
+      };
+      const workerLive = new Hono();
+      workerLive.route(
+        "/api/live",
+        createLiveRoute({
+          getDriver: () => slowDriver,
+          requireBinding: true,
+          timeoutMs: 20,
+        }),
+      );
+      const res = await workerLive.request("/api/live");
+      expect(res.status).toBe(503);
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "live_timeout");
 
-    const res = await app.request("/v1/live");
-
-    expect(res.headers.get("Cache-Control")).toBe("no-store, no-cache, must-revalidate");
-  });
-
-  it("does not require authentication", async () => {
-    mockQueryFirst.mockResolvedValue({ "1": 1 });
-
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
-
-    expect(res.status).toBe(200);
-    expect(body.status).toBe("ok");
-  });
-
-  it("uses a constant SELECT query for D1 check", async () => {
-    mockQueryFirst.mockResolvedValue({ "1": 1 });
-
-    await app.request("/v1/live");
-
-    expect(mockQueryFirst).toHaveBeenCalledTimes(1);
-    expect(mockQueryFirst).toHaveBeenCalledWith("SELECT 1");
-  });
-
-  it("latencyMs reflects actual timing", async () => {
-    mockQueryFirst.mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve({ "1": 1 }), 10)),
-    );
-
-    const res = await app.request("/v1/live");
-    const body = (await res.json()) as LiveBody;
-
-    expect(body.latencyMs).toBeGreaterThanOrEqual(0);
-    expect(body.checks.d1.latencyMs).toBeGreaterThanOrEqual(0);
+      const zeroLive = new Hono();
+      zeroLive.route(
+        "/api/live",
+        createLiveRoute({
+          getDriver: () => slowDriver,
+          requireBinding: true,
+          timeoutMs: 0,
+        }),
+      );
+      const zeroRes = await zeroLive.request("/api/live");
+      expect(zeroRes.status).toBe(503);
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 });

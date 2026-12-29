@@ -8,7 +8,7 @@
 // CF bindings (D1 + R2) and keeps the legacy /ingest/* + /health stack the CLI
 // still depends on.
 
-import { createApp } from "@otter/api";
+import { createApp, handleLive } from "@otter/api";
 import { createBindingDriver } from "@otter/api/lib/db/d1-binding";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
@@ -32,6 +32,17 @@ legacyApp.route("/ingest", iconsRoutes);
 // → legacyApp.
 // biome-ignore lint/style/useNamingConvention: Hono generic key
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
+
+app.get("/api/live", (c) =>
+  handleLive(c, {
+    getDriver: () => (c.env.DB ? createBindingDriver(c.env.DB) : undefined),
+    requireBinding: true,
+    checkBuckets: () => ({
+      snapshots: Boolean(c.env.SNAPSHOTS),
+      icons: Boolean(c.env.ICONS),
+    }),
+  }),
+);
 
 app.all("/api/*", (c) => {
   const driver = createBindingDriver(c.env.DB);

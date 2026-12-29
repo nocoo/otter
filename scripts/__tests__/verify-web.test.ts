@@ -7,9 +7,26 @@ const html =
   '<div id="root"></div><script src="/assets/app.js"></script><link href="/assets/app.css">';
 let responses: Map<string, Response>;
 
+const liveHeaders = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-robots-tag": "noindex",
+  "x-content-type-options": "nosniff",
+};
+
 beforeEach(() => {
   responses = new Map([
-    ["/api/live", Response.json({ status: "ok", version })],
+    [
+      "/api/live",
+      new Response(
+        JSON.stringify({
+          status: "ok",
+          version,
+          checks: { db: "ok", snapshots: "ok", icons: "ok" },
+        }),
+        { headers: liveHeaders },
+      ),
+    ],
     ["/", new Response(html)],
     ["/settings", new Response(html)],
     [
@@ -33,7 +50,17 @@ describe("Web deployment verification", () => {
   });
 
   it("rejects a stale API version", async () => {
-    responses.set("/api/live", Response.json({ status: "ok", version: "0.0.0" }));
+    responses.set(
+      "/api/live",
+      new Response(
+        JSON.stringify({
+          status: "ok",
+          version: "0.0.0",
+          checks: { db: "ok", snapshots: "ok", icons: "ok" },
+        }),
+        { headers: liveHeaders },
+      ),
+    );
     await expect(verifyWeb("http://localhost:8787")).rejects.toThrow("Deployed version");
   });
 

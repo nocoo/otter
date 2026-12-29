@@ -23,13 +23,17 @@ describe("L2 smoke", () => {
   it("GET /api/live returns 200 with status=ok and version", async () => {
     const res = await fetch(`${baseUrl}/api/live`);
     expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     const body = (await res.json()) as {
       status: string;
-      checks: { d1: { reachable: boolean } };
+      checks: { db: string; snapshots: string; icons: string };
       system: { version: string; env: string };
     };
     expect(body.status).toBe("ok");
-    expect(body.checks.d1.reachable).toBe(true);
+    expect(body.checks).toEqual({ db: "ok", snapshots: "ok", icons: "ok" });
     expect(body.system.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(body.system.env).toBe("test");
   });

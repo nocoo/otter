@@ -22,7 +22,7 @@ Docs: [README](README.md) · [Architecture](docs/01-architecture.md) · [Backup 
 - **Workspace & npm**: Build `packages/core` declarations before TS checks; `@nocoo/otter` (`apps/cli`) is the sole npm package (`@otter/core` unpublished).
 - **UI & D1**: Use published `@nocoo/basalt` controls/tokens ([Basalt UI](docs/13-basalt-workspace.md)); verify D1/HTTP/CLI via `test:worker` and `test:l2`.
 - **Dev TLS & native pipes**: Keep trusted dev TLS and Vite allowlists (`otter.dev.hexly.ai`); serialize `apps/macos` pipe writes/closes and surface errors.
-- **Release & CD**: Follow [Release](docs/11-agent-release.md) (9-file sync, changelog, tag, native artifacts); `main` runs Worker CD; `npm publish` needs auth.
+- **Release & CD**: Follow [Release](docs/11-agent-release.md) (9-file sync, changelog, tag, native artifacts); `main` runs Worker CD; `npm publish` needs auth. For `/api/live` and monitoring setup, use `system1-live`.
 
 ## Quality Exceptions
 

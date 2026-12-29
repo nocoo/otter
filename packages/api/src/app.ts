@@ -19,7 +19,7 @@ import { createApiIconsRoute } from "./routes/api-icons";
 import { createApiSnapshotsRoute } from "./routes/api-snapshots";
 import { createApiWebhooksRoute } from "./routes/api-webhooks";
 import { createAuthCliRoute } from "./routes/auth-cli";
-import live from "./routes/live";
+import live, { createLiveRoute } from "./routes/live";
 import meRoute from "./routes/me";
 import profileRoute from "./routes/profile";
 
@@ -56,6 +56,8 @@ export function createApp(opts: CreateAppOptions = {}) {
     const driver = opts.driver;
     const apiApp = new Hono<AppEnv>();
 
+    apiApp.route("/live", createLiveRoute({ getDriver: () => driver, requireBinding: true }));
+
     apiApp.use("*", async (c, next) => {
       c.set("driver", driver);
       await next();
@@ -68,7 +70,6 @@ export function createApp(opts: CreateAppOptions = {}) {
       apiApp.use("*", createApiKeyAuth({ getDriver: () => driver }));
     }
 
-    apiApp.route("/live", live);
     apiApp.route("/me", meRoute);
     apiApp.route("/profile", profileRoute);
     apiApp.route("/auth/cli", createAuthCliRoute({ getDriver: () => driver }));

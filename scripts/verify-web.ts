@@ -18,9 +18,33 @@ export async function verifyWeb(baseUrl: string): Promise<void> {
     return response;
   };
 
-  const live = (await (await get("/api/live")).json()) as { status: string; version: string };
+  const liveRes = await get("/api/live");
+  assert.equal(
+    liveRes.headers.get("content-type"),
+    "application/json; charset=utf-8",
+    "/api/live missing application/json; charset=utf-8",
+  );
+  assert.match(liveRes.headers.get("cache-control") ?? "", /\bno-store\b/, "/api/live cacheable");
+  assert.match(
+    liveRes.headers.get("x-robots-tag") ?? "",
+    /\bnoindex\b/,
+    "/api/live missing noindex",
+  );
+  assert.equal(
+    liveRes.headers.get("x-content-type-options"),
+    "nosniff",
+    "/api/live missing nosniff",
+  );
+  const live = (await liveRes.json()) as {
+    status: string;
+    version: string;
+    checks?: { db?: string; snapshots?: string; icons?: string };
+  };
   assert.equal(live.status, "ok", "API health check failed");
   assert.equal(live.version, version, "Deployed version differs from this checkout");
+  assert.equal(live.checks?.db, "ok", "D1 check failed");
+  assert.equal(live.checks?.snapshots, "ok", "SNAPSHOTS check failed");
+  assert.equal(live.checks?.icons, "ok", "ICONS check failed");
 
   const html = await (await get("/", true)).text();
   assert.match(html, ROOT_PATTERN, "SPA root is missing");

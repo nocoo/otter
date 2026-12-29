@@ -2,70 +2,108 @@ import { type Context, Hono } from "hono";
 
 import type { AppEnv } from "../lib/app-env";
 import { queryFirst as httpQueryFirst } from "../lib/cf/d1";
+import type { DbDriver } from "../lib/db/driver";
 import { APP_VERSION } from "../lib/version";
 
-const app = new Hono<AppEnv>();
+const LIVE_TIMEOUT_MS = 2_000;
 
-function checkD1(c: Context<AppEnv>): Promise<unknown> {
-  const driver = c.get("driver");
-  if (driver) {
-    return driver.queryFirst("SELECT 1");
-  }
-  return httpQueryFirst("SELECT 1");
+export interface LiveRouteOptions {
+  getDriver?: () => DbDriver | undefined;
+  requireBinding?: boolean;
+  checkBuckets?: () => { snapshots: boolean; icons: boolean };
+  timeoutMs?: number;
 }
 
-app.get("/", async (c) => {
-  const start = Date.now();
+// Limits handler wait time against a shared deadline; does not cancel in-flight D1 queries.
+async function withDeadline<T>(promise: Promise<T>, deadline: number): Promise<T> {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new Error("live_timeout");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("live_timeout")), remaining);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
-  // biome-ignore lint/style/useNamingConvention: env var name from cloudflare.config.ts
+export async function handleLive(c: Context, opts: LiveRouteOptions = {}): Promise<Response> {
+  const start = Date.now();
+  const deadline = start + (opts.timeoutMs ?? LIVE_TIMEOUT_MS);
+
   const wEnv = (c.env ?? {}) as { ENVIRONMENT?: string };
   const system = {
     version: APP_VERSION,
-    node: process.versions.node,
     uptime: Math.floor(process.uptime()),
     env: wEnv.ENVIRONMENT ?? process.env["NODE_ENV"] ?? "development",
   };
 
-  let d1Latency: number | null;
-  let d1Error: string | null = null;
+  const checks: {
+    db: "ok" | "error";
+    snapshots?: "ok" | "error";
+    icons?: "ok" | "error";
+  } = { db: "error" };
+  const driver = opts.getDriver ? opts.getDriver() : (c as Context<AppEnv>).get("driver");
 
-  try {
-    const d1Start = Date.now();
-    await checkD1(c);
-    d1Latency = Date.now() - d1Start;
-  } catch (err) {
-    d1Latency = Date.now() - start;
-    d1Error = err instanceof Error ? err.message : "D1 connectivity check failed";
+  if (!driver && opts.requireBinding) {
+    console.error("live_check_missing_binding", "DB");
+  } else {
+    try {
+      const probe = driver
+        ? driver.queryFirst<{ ok?: number }>("SELECT 1 AS ok")
+        : httpQueryFirst<{ ok?: number }>("SELECT 1 AS ok");
+      const row = await withDeadline(probe, deadline);
+      if (row?.ok !== 1) throw new Error("unexpected_result");
+      checks.db = "ok";
+    } catch (err) {
+      console.error("live_check_db_failed", err instanceof Error ? err.message : String(err));
+    }
   }
 
-  const totalLatency = Date.now() - start;
-
-  c.header("Cache-Control", "no-store, no-cache, must-revalidate");
-
-  if (d1Error) {
-    return c.json(
-      {
-        status: "error",
-        version: APP_VERSION,
-        checks: {
-          d1: { reachable: false, latencyMs: d1Latency, error: d1Error },
-        },
-        system,
-        latencyMs: totalLatency,
-      },
-      503,
-    );
+  if (opts.checkBuckets) {
+    const buckets = opts.checkBuckets();
+    if (!buckets.snapshots) {
+      checks.snapshots = "error";
+      console.error("live_check_missing_binding", "SNAPSHOTS");
+    } else {
+      checks.snapshots = "ok";
+    }
+    if (!buckets.icons) {
+      checks.icons = "error";
+      console.error("live_check_missing_binding", "ICONS");
+    } else {
+      checks.icons = "ok";
+    }
   }
 
-  return c.json({
-    status: "ok",
+  const healthy = Object.values(checks).every((v) => v === "ok");
+  const body = {
+    status: healthy ? "ok" : "down",
     version: APP_VERSION,
-    checks: {
-      d1: { reachable: true, latencyMs: d1Latency },
-    },
+    checks,
     system,
-    latencyMs: totalLatency,
-  });
-});
+    latencyMs: Date.now() - start,
+  };
 
-export default app;
+  return new Response(JSON.stringify(body), {
+    status: healthy ? 200 : 503,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex",
+    },
+  });
+}
+
+export function createLiveRoute(opts: LiveRouteOptions = {}) {
+  const app = new Hono<AppEnv>();
+  app.get("/", (c) => handleLive(c, opts));
+  return app;
+}
+
+export default createLiveRoute();

@@ -75,12 +75,19 @@ describe("createApp({ driver }) — new /api/* mode", () => {
   }
 
   it("mounts /api/live", async () => {
-    const { driver } = createMockDriver();
+    const { driver } = createMockDriver({
+      responses: [{ match: "SELECT 1", rows: [{ ok: 1 }] }],
+    });
     const app = build(driver);
     const r = await app.fetch(new Request("https://x/api/live"));
     expect(r.status).toBe(200);
-    const body = (await r.json()) as { status: string; system: { version: string } };
+    const body = (await r.json()) as {
+      status: string;
+      checks: { db: string };
+      system: { version: string };
+    };
     expect(body.status).toBe("ok");
+    expect(body.checks.db).toBe("ok");
     expect(body.system.version).toBe(APP_VERSION);
   });
 
@@ -122,7 +129,9 @@ describe("createApp({ driver }) — new /api/* mode", () => {
   });
 
   it("respects custom basePath", async () => {
-    const { driver } = createMockDriver();
+    const { driver } = createMockDriver({
+      responses: [{ match: "SELECT 1", rows: [{ ok: 1 }] }],
+    });
     const { bucket } = fakeBucket();
     const app = createApp({
       basePath: "/custom",
@@ -162,7 +171,9 @@ describe("createApp({ driver }) — new /api/* mode", () => {
   });
 
   it("legacy /v1/* still routes alongside /api/*", async () => {
-    const { driver } = createMockDriver();
+    const { driver } = createMockDriver({
+      responses: [{ match: "SELECT 1", rows: [{ ok: 1 }] }],
+    });
     const { bucket } = fakeBucket();
     const app = createApp({ basePath: "/api", driver, bucket });
     const live = await app.fetch(new Request("https://x/api/live"));
