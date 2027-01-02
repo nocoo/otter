@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.1.11] - 2027-01-02
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5`, add light/dark `theme-color` and L0 `html` background parity, align `AppShell` (`layout="responsive"`, CSS-hidden desktop `Sidebar`, persistent `SidebarDrawer`, direct `ContentIsland`), add explicit `grid-cols-1` + `min-w-0` across responsive grids, wrap wide tables in attached horizontal scroll containers, and strip redundant primitive overrides (#703).
+- Routine dependency updates (`cf` `1.4.0`, `shiki` `4.8.3`, `@vitejs/plugin-react` `6.4.0`, `vite` `8.4.6`, `ws` `^8.23.4`).
+
 ## [3.1.10] - 2026-12-29
 
 ### Changed

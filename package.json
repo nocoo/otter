@@ -1,6 +1,6 @@
 {
   "name": "otter",
-  "version": "3.1.10",
+  "version": "3.1.11",
   "private": true,
   "packageManager": "bun@1.5.0",
   "engines": {
