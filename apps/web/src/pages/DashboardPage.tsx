@@ -77,9 +77,9 @@ export function DashboardPage() {
             />
           </LayerCard>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {devices.map((device) => (
-              <article key={device.deviceKey}>
+              <article key={device.deviceKey} className="min-w-0">
                 <LayerCard>
                   <LayerCard.Header>
                     <div className="flex items-center gap-3">
@@ -105,7 +105,7 @@ export function DashboardPage() {
                       <p>Captured {formatTimeAgo(device.snapshotAt)}</p>
                       <p>Received {formatDateTime(device.uploadedAt)}</p>
                     </div>
-                    <DescriptionList columns={3} className="grid-cols-3 gap-x-3">
+                    <DescriptionList columns={3}>
                       <DescriptionList.Item term="Sources">
                         {device.summary?.sourceCount ?? "–"}
                       </DescriptionList.Item>

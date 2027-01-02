@@ -29,7 +29,7 @@ export function FileRow({ file }: { file: FileData }) {
           aria-hidden="true"
         />
         <code
-          className="text-xs font-mono text-basalt-foreground truncate flex-1"
+          className="min-w-0 flex-1 truncate font-mono text-xs text-basalt-foreground"
           title={file.path}
         >
           {filename}

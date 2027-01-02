@@ -95,69 +95,74 @@ export function SnapshotsPage() {
           </LayerCard>
         ) : (
           <LayerCard padding="none">
-            <Table aria-label="Snapshots list">
-              <TableHeader>
-                <TableRow>
-                  {[
-                    "Compare",
-                    "Machine / snapshot",
-                    "Captured",
-                    "Coverage",
-                    "Files / items",
-                    "Size",
-                    "Received",
-                  ].map((title) => (
-                    <TableHead key={title}>{title}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.snapshots.map((snapshot) => (
-                  <TableRow
-                    key={snapshot.id}
-                    variant={selected.some((s) => s.id === snapshot.id) ? "selected" : "default"}
-                  >
-                    <TableCell>
-                      <Checkbox
-                        aria-label={`Compare ${snapshot.id}`}
-                        checked={selected.some((s) => s.id === snapshot.id)}
-                        disabled={
-                          selected.length === 2 && !selected.some((s) => s.id === snapshot.id)
-                        }
-                        onCheckedChange={(checked) =>
-                          setSelected((previous) =>
-                            checked === true
-                              ? [...previous, { id: snapshot.id, capturedAt: snapshot.snapshotAt }]
-                              : previous.filter((s) => s.id !== snapshot.id),
-                          )
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Button asChild variant="link" size="sm">
-                        <Link to={`/snapshots/${snapshot.id}`}>{snapshot.hostname}</Link>
-                      </Button>
-                      <p className="text-xs text-basalt-muted-foreground">
-                        {snapshot.id.slice(0, 8)} · {snapshot.platform}/{snapshot.arch}
-                      </p>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {formatDateTime(snapshot.snapshotAt)}
-                    </TableCell>
-                    <TableCell>{coverageLabel(snapshot.complete)}</TableCell>
-                    <TableCell className="tabular-nums">
-                      {snapshot.fileCount} / {snapshot.listCount}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {formatSize(snapshot.sizeBytes)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-xs text-basalt-muted-foreground tabular-nums">
-                      {formatDateTime(snapshot.uploadedAt)}
-                    </TableCell>
+            <div data-basalt-table-container="" data-edge="attached" className="overflow-x-auto">
+              <Table aria-label="Snapshots list">
+                <TableHeader>
+                  <TableRow>
+                    {[
+                      "Compare",
+                      "Machine / snapshot",
+                      "Captured",
+                      "Coverage",
+                      "Files / items",
+                      "Size",
+                      "Received",
+                    ].map((title) => (
+                      <TableHead key={title}>{title}</TableHead>
+                    ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {data.snapshots.map((snapshot) => (
+                    <TableRow
+                      key={snapshot.id}
+                      variant={selected.some((s) => s.id === snapshot.id) ? "selected" : "default"}
+                    >
+                      <TableCell>
+                        <Checkbox
+                          aria-label={`Compare ${snapshot.id}`}
+                          checked={selected.some((s) => s.id === snapshot.id)}
+                          disabled={
+                            selected.length === 2 && !selected.some((s) => s.id === snapshot.id)
+                          }
+                          onCheckedChange={(checked) =>
+                            setSelected((previous) =>
+                              checked === true
+                                ? [
+                                    ...previous,
+                                    { id: snapshot.id, capturedAt: snapshot.snapshotAt },
+                                  ]
+                                : previous.filter((s) => s.id !== snapshot.id),
+                            )
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Button asChild variant="link" size="sm">
+                          <Link to={`/snapshots/${snapshot.id}`}>{snapshot.hostname}</Link>
+                        </Button>
+                        <p className="text-xs text-basalt-muted-foreground">
+                          {snapshot.id.slice(0, 8)} · {snapshot.platform}/{snapshot.arch}
+                        </p>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatDateTime(snapshot.snapshotAt)}
+                      </TableCell>
+                      <TableCell>{coverageLabel(snapshot.complete)}</TableCell>
+                      <TableCell className="tabular-nums">
+                        {snapshot.fileCount} / {snapshot.listCount}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatSize(snapshot.sizeBytes)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-xs text-basalt-muted-foreground tabular-nums">
+                        {formatDateTime(snapshot.uploadedAt)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </LayerCard>
         )}
       </SectionRule>

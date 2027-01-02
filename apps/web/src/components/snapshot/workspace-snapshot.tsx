@@ -175,8 +175,8 @@ function ResourceContent({
             </LayerCard.Body>
           </LayerCard>
         )}
-        <div className="grid min-w-0 items-start gap-3 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-          <LayerCard role="region" aria-label="Package files">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+          <LayerCard role="region" aria-label="Package files" className="min-w-0">
             <LayerCard.Header className="text-sm font-medium">Package files</LayerCard.Header>
             <LayerCard.Body>
               <div className="-m-basalt-space-sm max-h-96 space-y-1 overflow-y-auto p-basalt-space-sm">
@@ -189,7 +189,7 @@ function ResourceContent({
                       aria-pressed={file?.path === f.path}
                       key={f.path}
                       onClick={() => setSelected(f.path)}
-                      className="h-auto min-h-11 w-full justify-start whitespace-normal break-all px-3 py-2 text-left font-mono text-xs leading-5 sm:min-h-9"
+                      className="h-auto min-h-11 w-full shrink justify-start whitespace-normal break-all px-3 py-2 text-left font-mono text-xs leading-5 sm:min-h-9"
                     >
                       {f.relativePath ?? f.path}
                     </Button>
@@ -200,7 +200,7 @@ function ResourceContent({
           <LayerCard role="region" aria-label="Resource preview" className="min-w-0">
             {file ? (
               <>
-                <LayerCard.Header className="flex-wrap">
+                <LayerCard.Header>
                   <span className="text-xs text-basalt-muted-foreground">
                     {formatSize(file.sizeBytes)} · mode {file.mode?.toString(8) ?? "unknown"}
                     {file.redacted && " · credentials redacted"}
@@ -302,7 +302,7 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
   return (
     <div className="space-y-basalt-layout-lg">
       <LayerCard>
-        <LayerCard.Header className="flex-wrap">
+        <LayerCard.Header>
           <h2 className="text-sm font-medium text-basalt-foreground">
             {coverageLabel(w.coverage.complete)}
           </h2>
@@ -328,11 +328,11 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
         </TabsList>
         <TabsContent value="sources">
           <SectionRule title="Sources">
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {w.roots
                 .filter((r) => r.role === "source")
                 .map((root) => (
-                  <article key={root.id}>
+                  <article key={root.id} className="min-w-0">
                     <LayerCard>
                       <LayerCard.Header>
                         <h2 className="flex items-center gap-2 text-sm font-medium text-basalt-foreground">
@@ -383,9 +383,9 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
         </TabsContent>
         <TabsContent value="agents">
           <SectionRule title="Agents & profiles">
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               {w.agents.map((agent) => (
-                <article key={agent.id}>
+                <article key={agent.id} className="min-w-0">
                   <LayerCard>
                     <LayerCard.Header>
                       <h2 className="flex items-center gap-2 text-sm font-medium text-basalt-foreground">
@@ -460,61 +460,70 @@ export function WorkspaceSnapshot({ data }: { data: SnapshotData }) {
                 </span>
               </div>
               <LayerCard padding="none">
-                <Table aria-label="Configuration resources">
-                  <TableHeader>
-                    <TableRow>
-                      {["Resource", "Kind", "Profiles", "Relationship", "Saved files"].map((t) => (
-                        <TableHead key={t}>{t}</TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {resources.map((r) => (
-                      <TableRow key={r.id}>
-                        <TableCell>
-                          <Button
-                            variant="link"
-                            size="sm"
-                            className="h-auto p-0 text-left"
-                            onClick={() => setResource(r)}
-                          >
-                            {r.name}
-                          </Button>
-                          <p
-                            className="text-xs text-basalt-muted-foreground mt-1 max-w-md truncate"
-                            title={r.path}
-                          >
-                            {r.path}
-                          </p>
-                        </TableCell>
-                        <TableCell>{r.kind}</TableCell>
-                        <TableCell className="text-xs">
-                          {r.discovery?.length
-                            ? r.discovery.map((d) => (
-                                <p key={d.agentId} title={d.reason}>
-                                  {d.agentId}
-                                  {d.state === "disabled"
-                                    ? " · disabled"
-                                    : d.state === "unsupported"
-                                      ? " · legacy / unverified"
-                                      : d.state === "project-only"
-                                        ? " · project"
-                                        : ""}
-                                </p>
-                              ))
-                            : r.agentIds.join(", ") || "Source only"}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <span className="inline-flex items-center gap-1">
-                            <Link2 size={12} />
-                            {relationshipNames[r.relationship] ?? r.relationship}
-                          </span>
-                        </TableCell>
-                        <TableCell className="tabular-nums">{r.fileCount}</TableCell>
+                <div
+                  data-basalt-table-container=""
+                  data-edge="attached"
+                  className="overflow-x-auto"
+                >
+                  <Table aria-label="Configuration resources">
+                    <TableHeader>
+                      <TableRow>
+                        {["Resource", "Kind", "Profiles", "Relationship", "Saved files"].map(
+                          (t) => (
+                            <TableHead key={t}>{t}</TableHead>
+                          ),
+                        )}
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {resources.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell>
+                            <Button
+                              variant="link"
+                              size="sm"
+                              bleed="start"
+                              className="text-left"
+                              onClick={() => setResource(r)}
+                            >
+                              {r.name}
+                            </Button>
+                            <p
+                              className="text-xs text-basalt-muted-foreground mt-1 max-w-md truncate"
+                              title={r.path}
+                            >
+                              {r.path}
+                            </p>
+                          </TableCell>
+                          <TableCell>{r.kind}</TableCell>
+                          <TableCell className="text-xs">
+                            {r.discovery?.length
+                              ? r.discovery.map((d) => (
+                                  <p key={d.agentId} title={d.reason}>
+                                    {d.agentId}
+                                    {d.state === "disabled"
+                                      ? " · disabled"
+                                      : d.state === "unsupported"
+                                        ? " · legacy / unverified"
+                                        : d.state === "project-only"
+                                          ? " · project"
+                                          : ""}
+                                  </p>
+                                ))
+                              : r.agentIds.join(", ") || "Source only"}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <span className="inline-flex items-center gap-1">
+                              <Link2 size={12} />
+                              {relationshipNames[r.relationship] ?? r.relationship}
+                            </span>
+                          </TableCell>
+                          <TableCell className="tabular-nums">{r.fileCount}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </LayerCard>
             </div>
           </SectionRule>

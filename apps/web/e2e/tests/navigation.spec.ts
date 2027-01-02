@@ -93,10 +93,11 @@ test.describe("Navigation", () => {
     await menuButton.click();
 
     // Sidebar overlay should appear with nav links
-    await expect(page.locator("aside")).toBeVisible();
-    await expect(page.locator("aside").getByText("Machines")).toBeVisible();
-    await expect(page.locator("aside").getByText("Snapshots")).toBeVisible();
-    await expect(page.locator("aside").getByText("Settings")).toBeVisible();
+    const drawerAside = page.getByRole("dialog").locator("aside");
+    await expect(drawerAside).toBeVisible();
+    await expect(drawerAside.getByText("Machines")).toBeVisible();
+    await expect(drawerAside.getByText("Snapshots")).toBeVisible();
+    await expect(drawerAside.getByText("Settings")).toBeVisible();
   });
 
   test("mobile drawer closes with dismiss control and restores menu focus", async ({ page }) => {

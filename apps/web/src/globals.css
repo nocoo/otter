@@ -2,7 +2,14 @@
 @import "tailwindcss";
 
 @layer base {
-  html, body, #root { height: 100%; }
+  html {
+    background-color: hsl(var(--basalt-background));
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
   body {
     margin: 0;
     font-family: var(--basalt-font-sans);

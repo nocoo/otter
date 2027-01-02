@@ -84,7 +84,7 @@ export function ComparePage() {
                           {change.before?.linkTarget ?? "–"} → {change.after?.linkTarget ?? "–"}
                         </p>
                       </LayerCard.Body>
-                      <LayerCard.Well className="grid gap-4 md:grid-cols-2">
+                      <LayerCard.Well className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {[
                           { file: change.before, label: "Before" },
                           { file: change.after, label: "After" },
@@ -116,9 +116,9 @@ export function ComparePage() {
                       </CollapsibleTrigger>
                     </LayerCard.Header>
                     <CollapsibleContent unstyled>
-                      <LayerCard.Well className="grid gap-4 md:grid-cols-2">
-                        <CodeBlock className="max-h-80">{change.before}</CodeBlock>
-                        <CodeBlock className="max-h-80">{change.after}</CodeBlock>
+                      <LayerCard.Well className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <CodeBlock className="min-w-0 max-h-80">{change.before}</CodeBlock>
+                        <CodeBlock className="min-w-0 max-h-80">{change.after}</CodeBlock>
                       </LayerCard.Well>
                     </CollapsibleContent>
                   </Collapsible>

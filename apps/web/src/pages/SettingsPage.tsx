@@ -217,13 +217,13 @@ export function SettingsPage() {
             />
           </LayerCard>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {webhooks.map((webhook) => {
               const url = new URL(`${ingestBase()}/ingest/${webhook.token}`, window.location.origin)
                 .href;
               return (
-                <LayerCard key={webhook.id}>
-                  <LayerCard.Header className="flex-wrap">
+                <LayerCard key={webhook.id} className="min-w-0">
+                  <LayerCard.Header>
                     <div className="flex min-w-0 items-center gap-2">
                       <h3 className="truncate text-sm font-medium">{webhook.label}</h3>
                       <Badge tone={webhook.isActive ? "success" : "neutral"}>
