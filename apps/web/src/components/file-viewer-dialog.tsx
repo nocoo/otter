@@ -282,7 +282,7 @@ export function FileViewerDialog({ file, open, onOpenChange }: FileViewerDialogP
                 {file?.path}
               </DialogDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={handleCopy} className="shrink-0">
+            <Button variant="outline" size="sm" onClick={handleCopy}>
               {copied ? (
                 <Check className="text-basalt-success" strokeWidth={1.5} aria-hidden="true" />
               ) : (

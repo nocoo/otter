@@ -32,7 +32,7 @@ export function EnvironmentSwitch() {
     <>
       <SegmentControl
         aria-label="Environment"
-        className="mr-2"
+        className="mr-2 hidden min-[380px]:block"
         value={environment.mode ?? ""}
         disabled={busy}
         onValueChange={(mode) => void change(mode)}

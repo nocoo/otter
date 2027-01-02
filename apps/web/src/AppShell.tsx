@@ -9,7 +9,6 @@ import { Outlet, useLocation } from "react-router";
 import { EnvironmentSwitch } from "@/components/layout/environment-switch";
 import { MobileNavProvider, useMobileNav } from "@/components/layout/mobile-nav-context";
 import { Sidebar } from "@/components/layout/sidebar";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 const LABELS: Record<string, string> = {
   snapshots: "Snapshots",
@@ -40,7 +39,6 @@ function buildAncestorBreadcrumbs(pathname: string): { href?: string; label: str
 }
 
 function AppShellInner() {
-  const isMobile = useIsMobile();
   const { mobileOpen, setMobileOpen } = useMobileNav();
   const { pathname } = useLocation();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -51,66 +49,49 @@ function AppShellInner() {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
 
-  useEffect(() => {
-    if (!isMobile || !mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [isMobile, mobileOpen, setMobileOpen]);
-
   const segments = pathname.split("/").filter(Boolean);
   const title = segments.length
     ? (LABELS[segments.at(-1) ?? ""] ?? segments.at(-1)?.slice(0, 32) ?? "Home")
     : "Home";
   const ancestorBreadcrumbs = buildAncestorBreadcrumbs(pathname);
-  const breadcrumbs = isMobile
-    ? [{ label: title }]
-    : ancestorBreadcrumbs.length > 0
-      ? ancestorBreadcrumbs
-      : undefined;
+  const breadcrumbs = ancestorBreadcrumbs.length > 0 ? ancestorBreadcrumbs : undefined;
 
   return (
-    <BasaltShell layout="responsive" className="relative">
+    <BasaltShell className="relative">
       <AppSkipLink href="#main-content">Skip to main content</AppSkipLink>
-      {!isMobile && (
+      <div className="hidden md:flex">
         <SidebarProvider storageKey="otter:sidebar-collapsed">
           <Sidebar ariaLabel="Main navigation" />
         </SidebarProvider>
-      )}
-      {isMobile && (
-        <SidebarDrawer
-          id={mobileSheetId}
-          open={mobileOpen}
-          onOpenChange={setMobileOpen}
-          returnFocusRef={menuButton}
-          title="Navigation"
-          description="Navigate your configuration workspace."
-        >
-          <Sidebar
-            ariaLabel="Navigation"
-            variant="mobile"
-            onNavigate={() => setMobileOpen(false)}
-            onDismiss={() => setMobileOpen(false)}
-          />
-        </SidebarDrawer>
-      )}
+      </div>
+      <SidebarDrawer
+        id={mobileSheetId}
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        returnFocusRef={menuButton}
+        title="Navigation"
+        description="Navigate your configuration workspace."
+      >
+        <Sidebar
+          ariaLabel="Navigation"
+          variant="mobile"
+          onNavigate={() => setMobileOpen(false)}
+          onDismiss={() => setMobileOpen(false)}
+        />
+      </SidebarDrawer>
       <AppMain>
         <AppHeader
           data-testid="app-header"
-          density={isMobile ? "compact" : "default"}
           leading={
-            isMobile ? (
-              <AppHeaderMenuButton
-                ref={menuButton}
-                label="Open navigation"
-                aria-expanded={mobileOpen}
-                aria-haspopup="dialog"
-                aria-controls={mobileSheetId}
-                onClick={() => setMobileOpen(true)}
-              />
-            ) : undefined
+            <AppHeaderMenuButton
+              ref={menuButton}
+              className="md:hidden"
+              label="Open navigation"
+              aria-expanded={mobileOpen}
+              aria-haspopup="dialog"
+              aria-controls={mobileSheetId}
+              onClick={() => setMobileOpen(true)}
+            />
           }
           title={title}
           titleAs="span"
@@ -123,11 +104,9 @@ function AppShellInner() {
             </>
           }
         />
-        <div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-          <ContentIsland className="relative text-basalt-base">
-            <Outlet />
-          </ContentIsland>
-        </div>
+        <ContentIsland className="relative text-basalt-base">
+          <Outlet />
+        </ContentIsland>
       </AppMain>
     </BasaltShell>
   );

@@ -32,7 +32,7 @@ function CategoryBreakdownChart({ collectors }: { collectors: Collector[] }) {
   const total = chartData.reduce((count, category) => count + category.value, 0);
 
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>By Category</LayerCard.Header>
       <LayerCard.Body>
         <DonutChart
@@ -72,7 +72,7 @@ function TopCollectorsChart({ collectors }: { collectors: Collector[] }) {
     .slice(0, 5);
 
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>Top Collectors</LayerCard.Header>
       {topCollectors.length === 0 ? (
         <LayerCard.Empty title="No files captured" />
@@ -115,9 +115,9 @@ function IssuesSection({ collectors }: { collectors: Collector[] }) {
 
   return (
     <SectionRule title="Issues">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {errors.length > 0 && (
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header className="text-basalt-danger">
               {errors.length} Error{errors.length !== 1 ? "s" : ""}
             </LayerCard.Header>
@@ -134,7 +134,7 @@ function IssuesSection({ collectors }: { collectors: Collector[] }) {
           </LayerCard>
         )}
         {skipped.length > 0 && (
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>{skipped.length} Skipped</LayerCard.Header>
             <LayerCard.Well>
               <ul className="space-y-3 text-xs">
@@ -157,7 +157,7 @@ export function OverviewTab({ meta, collectors, totalFiles, totalLists }: Overvi
   return (
     <div className="space-y-4">
       <SectionRule title="Machine Info">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {[
             { title: "Host", value: meta.hostname, icon: Monitor },
             { title: "Platform", value: `${meta.platform}/${meta.arch}`, icon: Cpu },
@@ -165,7 +165,7 @@ export function OverviewTab({ meta, collectors, totalFiles, totalLists }: Overvi
             { title: "Content", value: `${totalFiles} files, ${totalLists} items`, icon: Archive },
             { title: "Size", value: formatSize(meta.sizeBytes), icon: HardDrive },
           ].map((metric) => (
-            <LayerCard key={metric.title}>
+            <LayerCard key={metric.title} className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
                 <metric.icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 {metric.title}
@@ -176,7 +176,7 @@ export function OverviewTab({ meta, collectors, totalFiles, totalLists }: Overvi
         </div>
       </SectionRule>
       <SectionRule title="Breakdown">
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <CategoryBreakdownChart collectors={collectors} />
           <TopCollectorsChart collectors={collectors} />
         </div>
